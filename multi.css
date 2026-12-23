@@ -1,0 +1,24 @@
+/* マルチプレイ用オーバーレイ (既存デザインには触れない) */
+#mp-lobby{position:fixed;left:10px;bottom:10px;z-index:60;background:rgba(255,252,244,.96);color:#17323b;
+  border:3px solid #17323b;border-radius:14px;padding:10px 12px;font-family:"Zen Kaku Gothic New",sans-serif;
+  box-shadow:0 4px 0 rgba(23,50,59,.35);max-width:min(320px,calc(100vw - 20px))}
+#mp-lobby h3{margin:0 0 6px;font-size:15px}
+#mp-lobby p{margin:4px 0;font-size:12px;line-height:1.5}
+#mp-lobby input{font:inherit;font-size:14px;padding:5px 8px;border:2px solid #17323b;border-radius:8px;width:110px}
+#mp-lobby .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+#mp-lobby button{font:inherit;font-weight:700;font-size:13px;padding:6px 10px;border:2px solid #17323b;
+  border-radius:9px;background:#ffce1f;color:#17323b;cursor:pointer}
+#mp-lobby button.sub{background:#fff}
+#mp-lobby .err{color:#c22e1c;font-weight:700}
+#mp-bar{position:fixed;left:50%;transform:translateX(-50%);top:8px;text-align:center;z-index:60;background:rgba(23,50,59,.88);color:#fff;
+  border-radius:12px;padding:7px 10px;font-family:"Zen Kaku Gothic New",sans-serif;font-size:12px;line-height:1.6;
+  max-width:min(340px,calc(100vw - 20px))}
+#mp-bar b{font-size:13px}
+#mp-bar .mem{display:inline-block;margin-right:8px;white-space:nowrap}
+#mp-bar .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;border:1.5px solid #fff}
+#mp-bar button{font:inherit;font-size:11px;font-weight:700;padding:2px 8px;border-radius:7px;
+  border:1.5px solid #fff;background:transparent;color:#fff;cursor:pointer;margin-left:4px}
+.mp-name{position:fixed;left:0;top:0;z-index:40;pointer-events:none;transform:translate(-50%,-100%);
+  font-family:"Zen Kaku Gothic New",sans-serif;font-size:12px;font-weight:900;color:#fff;
+  background:rgba(23,50,59,.75);border:2px solid #fff;border-radius:999px;padding:1px 8px;white-space:nowrap}
+@media (max-width:640px){#mp-lobby{bottom:auto;top:10px}}

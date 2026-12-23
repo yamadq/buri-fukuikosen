@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>リアル災ハザ</title>
+<meta name="claude:search" content="主人公のうしろから見る3Dの町と家で遊ぶ、防災の避難シミュレーションゲーム。家の中で急に地震が起き、制限時間の中で身を守り、持ち物を拾い、ハザードマップの道をドラッグして避難する。避難所では拾ったアイテムで困りごとを解決する。案内役はヘルメットとメガネのハリネズミまもるん。Disaster evacuation game, survival quiz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<link href="multi.css" rel="stylesheet">
+<link rel="preload" as="image" href="mamo_face.png">
+</head>
+<body>
+<canvas id="cv" aria-label="ゲーム画面"></canvas>
+<p id="boot">読みこんでいます…</p>
+<div id="fx"></div>
+<div id="labels" hidden></div>
+<div id="hud" hidden>
+  <div id="tl0"><div id="hearts" role="img"></div><p id="goal"></p><ul id="tasks"></ul><div id="stat" hidden></div></div>
+  <div id="timer" hidden role="timer"><small id="tl"></small><b id="tn"></b></div>
+  <canvas id="mini" width="300" height="226" hidden aria-label="小さな地図"></canvas>
+  <div id="bag" hidden></div>
+  <div id="help" hidden></div>
+  <div id="stick" aria-label="歩くスティック"><i></i></div>
+  <button id="act" hidden></button>
+  <div id="ring" hidden></div>
+</div>
+<div id="map"></div>
+<div id="big" aria-live="assertive"></div>
+<div id="toast" aria-live="polite"></div>
+<div id="fade"></div>
+<div id="panel"></div>
+<div id="mamo" aria-live="polite"></div>
+<div id="cine"><p id="cap"></p><button id="skip">とばす</button></div>
+<canvas id="crack"></canvas>
+<div id="sys"><button id="vw">視点</button><button id="snd" aria-pressed="true"><span>音あり</span></button><button id="quit">ポーズ</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/house.js"></script>
+<script src="js/map.js"></script>
+<script src="js/town.js"></script>
+<script src="js/shelter.js"></script>
+<script src="js/movie.js"></script>
+<script src="js/crack.js"></script>
+<script src="js/ending.js"></script>
+<script src="js/main.js"></script>
+<script src="js/multi.js"></script>
+</body>
+</html>
