@@ -155,7 +155,7 @@ function buildHouse(st){const apt=st.home==='apt',n=apt?1:st.floors,multi=n>1,w=
 let Hero0=null;
 const House={
   start(){const st=G.st;st.bag=[];st.hearts=3;st.fl={};st.prep=[];st.order=[];st.done={};st.quakeOK=null;st.fam0=null;const w=this.w=G.world=buildHouse(st);
-    const p=new Actor({shirt:'#1fb8a4',pants:'#33506b',hair:'#3a2a22',style:'short'}).set(w.L.start[0],w.L.start[1]);w.addActor(p);Hero0=p;Hero.enter(w,p);Hero.slow=1;G.cine=G.camT=null;p.dir=w.L.start[2];p.g.rotation.y=p.dir;R.pd=0;R.look3(p,w,0,true);
+    const p=new Actor({shirt:'#1fb8a4',pants:'#33506b',hair:'#3a2a22',style:'short',...G.heroLook}).set(w.L.start[0],w.L.start[1]);w.addActor(p);Hero0=p;Hero.enter(w,p);Hero.slow=1;G.cine=G.camT=null;p.dir=w.L.start[2];p.g.rotation.y=p.dir;R.pd=0;R.look3(p,w,0,true);
     w.hemi.intensity=.78;w.sun.intensity=.55;
     // 家族
     this.fam=[];const add=(id,n,a,x,z,d,o={})=>{if(typeof d==='object')o=d;a.set(x,z);w.addActor(a);this.fam.push({id,n,a,home:[x,z],...o})};

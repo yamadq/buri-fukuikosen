@@ -70,7 +70,7 @@ function buildTown(st){
 
 const Town={
   start(){const st=G.st,v=this.v=VARIANTS[st.vi],w=this.w=G.world=buildTown(st);st.helped=0;st.fl.dw=0;this.call=[];w.hemi.intensity=.72;w.hemi.groundColor.set('#a58d74');w.sun.intensity=.7;w.sun.color.set('#ffd2a0');w.sunOff.set(-11,16,7);const c=w.sun.shadow.camera;c.left=c.bottom=-26;c.right=c.top=26;c.far=100;c.updateProjectionMatrix();
-    const p=new Actor({shirt:'#1fb8a4',pants:'#33506b',hair:'#3a2a22'}).set(NX(HOME[0]),NZ(HOME[1])+.6);p.bag.visible=true;p.hat.visible=true;w.addActor(p);Hero.enter(w,p);Hero.slow=1.12;this.fam=House.fam?House.fam.filter(f=>f.follow):[];
+    const p=new Actor({shirt:'#1fb8a4',pants:'#33506b',hair:'#3a2a22',...G.heroLook}).set(NX(HOME[0]),NZ(HOME[1])+.6);p.bag.visible=true;p.hat.visible=true;w.addActor(p);Hero.enter(w,p);Hero.slow=1.12;this.fam=House.fam?House.fam.filter(f=>f.follow):[];
     this.fam=this.mkFam(st);this.fam.forEach((f,i)=>{f.a.set(p.pos.x-.8-i*.5,p.pos.z+1);w.addActor(f.a)});
     G.camT=G.cine=null;{const a=st.route.path[0],b=st.route.path[1]||a;p.dir=Math.atan2(b[0]-a[0],b[1]-a[1]);p.g.rotation.y=p.dir;p.pos.y=townH(p.pos.x,p.pos.z)}R.pd=0;R.look3(p,w,0,true);
     // 道しるべ
