@@ -133,6 +133,8 @@ class World{
   // しゃがまないと入れない所 (テーブルの下) にいるか
   // (立っていては入れない距離 = 当たり判定と同じ式・同じ半径で調べる)
   low(x,z){const r=this.rad;return this.solids.some(s=>{if(!s.crawl||!s.on)return false;const dx=x-clamp(x,s.x0,s.x1),dz=z-clamp(z,s.z0,s.z1);return dx*dx+dz*dz<r*r})}
+  // しゃがんだまま通れる道をさがす (テーブルの下も通れる地図を別に作っておく)
+  pathLow(ax,az,bx,bz){if(!this.grid)this.makeGrid();const g=this.grid;try{if(this.lowOf!==g){this.crawling=true;this.makeGrid();this.gridLow=this.grid;this.lowOf=g}this.grid=this.gridLow;this.crawling=true;return this.path(ax,az,bx,bz)}finally{this.crawling=false;this.grid=g}}
   move(p,dx,dz,r=this.rad){const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12));let m=false;for(let i=0;i<n;i++){if(!this.hit(p.x+dx/n,p.z,r)){p.x+=dx/n;m=true}if(!this.hit(p.x,p.z+dz/n,r)){p.z+=dz/n;m=true}}return m}
   makeGrid(){const c=this.cell,W=Math.ceil(this.w/c),D=Math.ceil(this.d/c),a=new Uint8Array(W*D),r=this.rad+.04;for(let j=0;j<D;j++)for(let i=0;i<W;i++)a[j*W+i]=this.hit((i+.5)*c,(j+.5)*c,r)?1:0;this.grid={a,W,D}}
   near(i,j){const{a,W,D}=this.grid;if(i>=0&&j>=0&&i<W&&j<D&&!a[j*W+i])return[i,j];for(let k=1;k<14;k++){let b=null,bd=1e9;for(let y=-k;y<=k;y++)for(let x=-k;x<=k;x++)if(Math.max(Math.abs(x),Math.abs(y))===k){const X=i+x,Y=j+y;if(X>=0&&Y>=0&&X<W&&Y<D&&!a[Y*W+X]){const d=x*x+y*y;if(d<bd){bd=d;b=[X,Y]}}}if(b)return b}return null}
@@ -159,7 +161,7 @@ const Input={k:{},hold:null,init(cv){
   // WASD=歩く / 矢印=視点
   const map={KeyW:'u',KeyS:'d',KeyA:'l',KeyD:'r',ArrowUp:'vu',ArrowDown:'vd',ArrowLeft:'vl',ArrowRight:'vr'};this.touch=matchMedia('(pointer:coarse)').matches;
   addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(map[e.code]){this.k[map[e.code]]=1;if(G.play)e.preventDefault()}
-    if(['KeyE','Space','Enter'].includes(e.code)&&G.play&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();G.action?.()}if(e.code==='KeyV'&&G.play&&!e.repeat)G.viewSwap()});
+    if(['KeyE','Space','Enter'].includes(e.code)&&G.play&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();G.action?.()}if(e.code==='KeyV'&&G.play&&!e.repeat)G.viewSwap();if(e.code==='KeyR'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&G.play&&!e.repeat){e.preventDefault();G.crouch?.()}});
   addEventListener('keyup',e=>{if(map[e.code])this.k[map[e.code]]=0});addEventListener('blur',()=>{this.k={};this.hold=null;this.st=null});
   const ray=new THREE.Raycaster();this.ground=(x,y,h=0)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},R.cam);const o=ray.ray.origin,d=ray.ray.direction,t=(h-o.y)/d.y;return{x:o.x+d.x*t,z:o.z+d.z*t}};
   // ドラッグ=視点を回す / クリック・タップ=そこへ歩く
