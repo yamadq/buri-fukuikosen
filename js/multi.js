@@ -266,6 +266,8 @@ function lobTags() {
 
 function mpLobbyScreen() {
   if (G.phase !== 'title') return;
+  // 前のゲームの保留中の操作 (古いルートなど) を持ちこまない
+  MP.pendingClick = null; MP.pendingMapGo = null; MP.allowOver = false; MP.ready = false;
   // 3Dの集合場所を作って、正面から見る
   const w = LOB.w = lobBuild();
   LOB.spots = [];
@@ -279,6 +281,7 @@ function mpLobbyScreen() {
     lobTags();
   };
   const p = $('panel');
+  p.onclick = null; // 開いたままだった選択カードの操作を残さない
   p.className = 'on entry mpl';
   p.innerHTML = `<div id="mpl-tags" aria-hidden="true"></div>
     <div class="mpl-top">
@@ -334,7 +337,7 @@ function mpBar() {
     if (!p) return `<span class="mem off"><span class="dot" style="border-color:${s.css}"></span>${s.n} 空席</span>`;
     const st = p.state || {};
     const tag = p.id === MP.leaderId ? '👑' : (st.ready ? '✓' : '');
-    const bag = st.bag != null ? ` 🎒${st.bag}` : '';
+    const bag = st.bag != null ? ` 🎒${Math.max(0, Math.floor(Number(st.bag))) || 0}` : '';
     return `<span class="mem${p.id === MP.id ? ' me' : ''}"><span class="dot" style="background:${s.css}"></span>${s.n} ${esc(p.name)}${tag}${bag}</span>`;
   }).join('');
   const html = `<b>部屋 ${MP.room}</b> ${MP.leader ? '(リーダー)' : '(リーダーの進行に合わせる)'}<br>${mem}
@@ -371,7 +374,13 @@ async function mpLost() {
   try {
     const j = await mpPost('/api/join', { room, name: G.nick, slot });
     mpApplyJoin(j);
-    UI.toast(j.slot === slot ? '通信がもどった' : `通信がもどった。${mpSlot(j.slot).n} で入りなおしたよ`, 'yes');
+    // 切れていた間の進行は受け取れていないので、ゲーム中ならロビーへもどす
+    if (G.phase !== 'title') {
+      if (MapS.c && $('map').className) MapS.close();
+      G.title();
+    }
+    UI.toast(j.slot === slot ? '通信がもどったのだ。集合場所で待つのだ'
+      : `通信がもどったのだ。${mpSlot(j.slot).n} で入りなおしたのだ`, 'yes');
     return true;
   } catch (e) {
     mpReset();
@@ -438,8 +447,12 @@ async function mpLoop() {
 }
 
 // ---------- 進行イベントの適用 (フォロワー側) ----------
+// ロビー (タイトル) で待っている間に受け取ってよい進行
+const MP_TITLE_EVENTS = ['start', 'lobby'];
 function mpApply(ev) {
   const d = ev.data || {};
+  // 途中参加の人や、タイトルにもどった人を、ゲームの途中へ引きこまない
+  if (G.phase === 'title' && !MP_TITLE_EVENTS.includes(ev.type)) return;
   MP.applying = true;
   try {
     switch (ev.type) {
@@ -466,7 +479,7 @@ function mpApply(ev) {
           House.ask();
         }
         break;
-      case 'toMap': if (G.phase !== 'map') G.toMap(); break;
+      case 'toMap': if (!['map', 'title'].includes(G.phase)) G.toMap(); break;
       case 'lobby':
         // リーダーがロビーにもどった: ゲーム中ならいっしょにロビーへ
         if (G.phase !== 'title') {
@@ -480,6 +493,7 @@ function mpApply(ev) {
         }
         break;
       case 'mapGo':
+        if (G.phase === 'title') break;
         MP.allowOver = true;
         if (G.phase === 'map' && MapS.c) {
           MapS.path = d.path.map(n => n.slice()); MapS.go();

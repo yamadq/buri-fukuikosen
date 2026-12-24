@@ -134,7 +134,7 @@ s, G = post("/api/join", {"room": room, "name": "G"})
 check("次の人は一番小さい空き(1P)へ", G["slot"] == 0)
 
 # 通信切断: 一定時間通信がない人は退出扱い。他の人の番号はそのまま
-timeout = float(os.environ.get("PLAYER_TIMEOUT", "15"))
+timeout = float(os.environ.get("PLAYER_TIMEOUT", "60"))
 if timeout <= 5:
     end = time.time() + timeout + 1.5
     while time.time() < end:  # D 以外は通信を続ける

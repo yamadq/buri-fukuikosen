@@ -11,6 +11,7 @@ G.heroLook = null; // マルチ中だけ、自分のキャラの色・髪型を�
 
 const entryPanel = html => {
   const p = $('panel');
+  p.onclick = null; // 開いたままだった選択カードの操作を残さない
   p.className = 'on entry';
   p.innerHTML = `<div class="ent">${html}</div>`;
   return p;
@@ -35,6 +36,9 @@ Entry.nickScreen = () => {
     e.preventDefault();
     const v = input.value.trim();
     if (!v) { $('ent-err').textContent = 'ニックネームを入れてね'; input.focus(); return; }
+    const btn = e.target.querySelector('[type=submit]');
+    if (btn.disabled) return;
+    btn.disabled = true;
     entryClick();
     G.nick = v.slice(0, 10);
     store.set({ name: G.nick });

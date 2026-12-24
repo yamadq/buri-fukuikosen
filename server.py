@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("PORT", "8780"))
 MAX_PLAYERS = 4
 # 秒。これ以上通信がないプレイヤーは切断とみなして退出扱いにする
-PLAYER_TIMEOUT = float(os.environ.get("PLAYER_TIMEOUT", "15"))
+PLAYER_TIMEOUT = float(os.environ.get("PLAYER_TIMEOUT", "60"))
 EMPTY_ROOM_TIMEOUT = 120  # 秒。だれもいない部屋を残しておく時間 (再接続用)
 
 # リーダーだけが送れる進行イベント
