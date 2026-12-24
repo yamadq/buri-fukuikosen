@@ -34,7 +34,8 @@ const nm=()=>G.st.name;
 const Hero={a:null,w:null,path:null,pend:null,lock:0,base:4.3,stepT:0,
   enter(w,a){this.w=w;this.a=a;this.path=this.pend=null;this.lock=0;this.busy=null;this.climb=null},
   stop(){this.path=this.pend=null;if(this.a)this.a.speed=0;Input.hold=null},
-  go(x,z,o){const p=this.w.path(this.a.pos.x,this.a.pos.z,x,z);if(p){this.path=p.slice(1);this.pend=o||null}},
+  go(x,z,o){const w=this.w,a=this.a,low=a.pose==='crouch'&&w.pathLow,p=low?w.pathLow(a.pos.x,a.pos.z,x,z):w.path(a.pos.x,a.pos.z,x,z);if(p){this.path=p.slice(1);this.pend=o||null}
+    else if(!low&&w.pathLow&&w.pathLow(a.pos.x,a.pos.z,x,z))UI.toast('しゃがむと、テーブルの下を通れるのだ','no')},
   range(o){return Math.hypot(o.x-this.a.pos.x,o.z-this.a.pos.z)},
   nearest(){let b=null,d=1e9;for(const o of this.w.inter){if(!o.on||(o.when&&!o.when()))continue;const r=this.range(o);if(r<o.r&&r-(o.pri||0)<d){d=r-(o.pri||0);b=o}}return b},
   do(o){if(!o||this.busy||this.lock>0)return;this.stop();this.a.face(o.x-this.a.pos.x,o.z-this.a.pos.z);if(this.a.pose==='crouch')this.a.pose='stand';if(o.kind==='item'){takeItem(o);return}
@@ -44,24 +45,24 @@ const Hero={a:null,w:null,path:null,pend:null,lock:0,base:4.3,stepT:0,
     if(!G.play||a.pose==='sit'||a.pose==='lie'||a.pose==='cook'){a.speed=0;return}
     // テーブルの下にもぐっている間は、しゃがんだまま (立ち上がれない)
     const under=this.w.low&&this.w.low(a.pos.x,a.pos.z);a.deep=under; // 天板に頭が当たらないよう低くなる
-    if(under&&a.pose!=='crouch'){a.pose='crouch';const t=performance.now();if(!(this.lowT>t)){this.lowT=t+2500;UI.toast('テーブルの下では立てないのだ。外に出てから立つのだ','no')}}
+    if(under&&a.pose!=='crouch')a.pose='crouch';
     // しゃがんでいる間は、動くと這う (立つのは R キーか、しゃがむボタン)
     const crawl=a.pose==='crouch';
     let v=Input.vec();const sp=this.base*(1-(G.st.bag?weight():0)*.026)*(this.slow||1)*(a.pose==='crouch'?(crawl?.38:0):1);
     if(v){this.path=null;this.pend=null}
     if(v){if(a.pose==='crouch'&&!crawl){a.pose='stand'}this.w.crawling=a.pose==='crouch';const m=this.w.move(a.pos,v.x*sp*dt,v.z*sp*dt);this.w.crawling=false;a.face(v.x,v.z);a.speed=m?sp:0}
-    else if(this.path&&this.path.length&&under){this.path=null;this.pend=null;a.speed=0}
-    else if(this.path&&this.path.length){if(a.pose==='crouch')a.pose='stand';const[t,z]=this.path[0],dx=t-a.pos.x,dz=z-a.pos.z,l=Math.hypot(dx,dz);if(l<.12){this.path.shift()}else{const s=Math.min(l,sp*dt);const ok=this.w.move(a.pos,dx/l*s,dz/l*s);a.face(dx,dz);a.speed=sp;if(!ok){this.stuck=(this.stuck||0)+dt;if(this.stuck>.3){this.path=null;this.stuck=0}}else this.stuck=0}
+    else if(this.path&&this.path.length){const[t,z]=this.path[0],dx=t-a.pos.x,dz=z-a.pos.z,l=Math.hypot(dx,dz);if(l<.12){this.path.shift()}else{const s=Math.min(l,sp*dt);this.w.crawling=a.pose==='crouch';const ok=this.w.move(a.pos,dx/l*s,dz/l*s);this.w.crawling=false;a.face(dx,dz);a.speed=sp;if(!ok){this.stuck=(this.stuck||0)+dt;if(this.stuck>.3){this.path=null;this.stuck=0}}else this.stuck=0}
       if(this.pend&&this.range(this.pend)<Math.min(this.pend.r,1.05)){const o=this.pend;this.stop();if(o.on)this.do(o)}else if(this.path&&!this.path.length&&this.pend){const o=this.pend;this.pend=null;if(o.on&&this.range(o)<o.r)this.do(o)}if(this.path&&!this.path.length)this.path=null}
     else a.speed=0;
     if(this.w.h)a.pos.y=this.w.y(a.pos.x,a.pos.z);
     if(a.speed>.1){this.stepT-=dt;if(this.stepT<0){this.stepT=.31;Snd.p('step')}}}
 };
-G.action=()=>{if(!G.play)return;if(G.protect){G.protect();return}Hero.do(Hero.nearest())};
+G.action=()=>{if(!G.play)return;if(G.protect){if(Hero.a.pose!=='crouch')G.protect();return}Hero.do(Hero.nearest())};
 // いつでも、しゃがむ・立つ (R キー / しゃがむボタン)
 G.crouch=()=>{const a=Hero.a;if(!G.play||!a||Hero.busy||Hero.climb||Hero.lock>0||!['stand','crouch'].includes(a.pose))return;
+  if(a.pose==='crouch'&&Hero.w.low&&Hero.w.low(a.pos.x,a.pos.z)){UI.toast('テーブルの下では立てないのだ。外に出てから立つのだ','no');return}
   if(G.protect){G.protect();return} // ゆれの中は「身を守る」と同じ (反応の速さも記録される)
-  if(a.pose==='crouch'){if(Hero.w.low&&Hero.w.low(a.pos.x,a.pos.z)){UI.toast('テーブルの下では立てないのだ。外に出てから立つのだ','no');return}a.pose='stand'}else{Hero.stop();a.pose='crouch'}};
+  if(a.pose==='crouch'){a.pose='stand'}else{Hero.stop();a.pose='crouch'}};
 UI.low=()=>{const e=$('crouch'),a=Hero.a,ok=G.play&&a&&!Hero.busy&&!Hero.climb&&['stand','crouch'].includes(a.pose);if(!ok){e.hidden=true;return}
   const c=a.pose==='crouch',k=c?'c':'s';e.hidden=false;if(e._k===k)return;e._k=k;e.className=c?'on':'';e.setAttribute('aria-pressed',c);e.innerHTML=`<kbd>R</kbd><span>${c?'立つ':'しゃがむ'}</span>`};
 $('crouch').onclick=()=>G.crouch();$('crouch').onmousedown=e=>e.preventDefault(); // フォーカスを取らない (スペースキーで押されないように)
