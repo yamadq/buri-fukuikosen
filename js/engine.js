@@ -161,7 +161,7 @@ const Input={k:{},hold:null,init(cv){
   // WASD=歩く / 矢印=視点
   const map={KeyW:'u',KeyS:'d',KeyA:'l',KeyD:'r',ArrowUp:'vu',ArrowDown:'vd',ArrowLeft:'vl',ArrowRight:'vr'};this.touch=matchMedia('(pointer:coarse)').matches;
   addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(map[e.code]){this.k[map[e.code]]=1;if(G.play)e.preventDefault()}
-    if(['KeyE','Space','Enter'].includes(e.code)&&G.play&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();G.action?.()}if(e.code==='KeyV'&&G.play&&!e.repeat)G.viewSwap();if(e.code==='KeyR'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&G.play&&!e.repeat){e.preventDefault();G.crouch?.()}});
+    if(['KeyE','Space','Enter'].includes(e.code)&&G.play&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();G.action?.()}if(e.code==='KeyV'&&G.play&&!e.repeat)G.viewSwap();if((e.code==='KeyR'||e.code==='KeyF')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&G.play&&!e.repeat){e.preventDefault();G.crouch?.(e.code==='KeyR'?'down':'up')}});
   addEventListener('keyup',e=>{if(map[e.code])this.k[map[e.code]]=0});addEventListener('blur',()=>{this.k={};this.hold=null;this.st=null});
   const ray=new THREE.Raycaster();this.ground=(x,y,h=0)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},R.cam);const o=ray.ray.origin,d=ray.ray.direction,t=(h-o.y)/d.y;return{x:o.x+d.x*t,z:o.z+d.z*t}};
   // ドラッグ=視点を回す / クリック・タップ=そこへ歩く
