@@ -100,7 +100,7 @@ class Actor{
   face(dx,dz){this.dir=Math.atan2(dx,dz)}
   update(dt){this.t+=dt;let d=this.dir-this.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));this.g.rotation.y+=d*(1-Math.exp(-dt*12));
     const w=this.speed>.1,p=this.t*(4+this.speed*2.1),a=w?Math.sin(p)*.75:0,I=this.in;let y=w?Math.abs(Math.cos(p))*.05:Math.sin(this.t*2)*.008,rx=0,la=-a,ra=a,ll=a,rl=-a,laz=.12,s=1;
-    if(this.pose==='crouch'){y=-.2;rx=.55;la=ra=-2.6;laz=-.25;ll=-1.1;rl=-1.1;s=.94}
+    if(this.pose==='crouch'){y=-.2;rx=.55;la=ra=-2.6;laz=-.25;ll=-1.1;rl=-1.1;s=.94;if(this.deep){rx=.8;y=-.18}if(w){const k=Math.sin(p)*.35;ll+=k;rl-=k;la+=k*.4;ra-=k*.4;y+=Math.abs(Math.cos(p))*.03}}
     if(this.pose==='sit'){y=-.12;ll=rl=-1.5;la=ra=-.5}
     if(this.pose==='floor'){y=-.3;ll=rl=-1.5;la=ra=-.4}
     if(this.pose==='lie'){rx=-1.52;y=.28}
@@ -129,7 +129,10 @@ class World{
     this.hemi=new THREE.HemisphereLight('#ffffff','#b59b86',.75);this.sun=new THREE.DirectionalLight('#fff2dc',.62);this.sun.castShadow=true;this.sun.shadow.mapSize.set(2048,2048);const c=this.sun.shadow.camera;c.left=c.bottom=-19;c.right=c.top=19;c.near=1;c.far=80;this.sun.shadow.bias=-.0006;this.sun.shadow.normalBias=.03;this.sunOff=new V3(-7,17,6);this.scene.add(this.hemi,this.sun,this.sun.target);
     this.lamp=new THREE.PointLight('#ffe9bd',0,8,1.5);this.scene.add(this.lamp);this.dust=new Dust();this.scene.add(this.dust.m)}
   solid(x,z,w,d,o={}){const s={x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,on:true,...o};this.solids.push(s);this.grid=null;return s}
-  hit(x,z,r){for(const s of this.solids)if(s.on&&x>s.x0-r&&x<s.x1+r&&z>s.z0-r&&z<s.z1+r){const dx=x-clamp(x,s.x0,s.x1),dz=z-clamp(z,s.z0,s.z1);if(dx*dx+dz*dz<r*r)return s}return x<r||z<r||x>this.w-r||z>this.d-r}
+  hit(x,z,r){for(const s of this.solids)if(s.on&&!(s.crawl&&this.crawling)&&x>s.x0-r&&x<s.x1+r&&z>s.z0-r&&z<s.z1+r){const dx=x-clamp(x,s.x0,s.x1),dz=z-clamp(z,s.z0,s.z1);if(dx*dx+dz*dz<r*r)return s}return x<r||z<r||x>this.w-r||z>this.d-r}
+  // しゃがまないと入れない所 (テーブルの下) にいるか
+  // (立っていては入れない距離 = 当たり判定と同じ式・同じ半径で調べる)
+  low(x,z){const r=this.rad;return this.solids.some(s=>{if(!s.crawl||!s.on)return false;const dx=x-clamp(x,s.x0,s.x1),dz=z-clamp(z,s.z0,s.z1);return dx*dx+dz*dz<r*r})}
   move(p,dx,dz,r=this.rad){const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12));let m=false;for(let i=0;i<n;i++){if(!this.hit(p.x+dx/n,p.z,r)){p.x+=dx/n;m=true}if(!this.hit(p.x,p.z+dz/n,r)){p.z+=dz/n;m=true}}return m}
   makeGrid(){const c=this.cell,W=Math.ceil(this.w/c),D=Math.ceil(this.d/c),a=new Uint8Array(W*D),r=this.rad+.04;for(let j=0;j<D;j++)for(let i=0;i<W;i++)a[j*W+i]=this.hit((i+.5)*c,(j+.5)*c,r)?1:0;this.grid={a,W,D}}
   near(i,j){const{a,W,D}=this.grid;if(i>=0&&j>=0&&i<W&&j<D&&!a[j*W+i])return[i,j];for(let k=1;k<14;k++){let b=null,bd=1e9;for(let y=-k;y<=k;y++)for(let x=-k;x<=k;x++)if(Math.max(Math.abs(x),Math.abs(y))===k){const X=i+x,Y=j+y;if(X>=0&&Y>=0&&X<W&&Y<D&&!a[Y*W+X]){const d=x*x+y*y;if(d<bd){bd=d;b=[X,Y]}}}if(b)return b}return null}

@@ -42,9 +42,15 @@ const Hero={a:null,w:null,path:null,pend:null,lock:0,base:4.3,stepT:0,
   update(dt){const a=this.a;if(!a)return;if(this.climb){const c=this.climb;c.t+=dt;c.f(c.t,dt);return}if(this.lock>0){this.lock-=dt;a.speed=0;return}
     if(this.busy){a.speed=0;const b=this.busy;b.t+=dt;$('ring').style.setProperty('--k',Math.min(1,b.t/b.o.dur));if(b.t>=b.o.dur){this.busy=null;$('ring').hidden=true;b.o.act(b.o)}return}
     if(!G.play||a.pose==='sit'||a.pose==='lie'||a.pose==='cook'){a.speed=0;return}
-    let v=Input.vec();const sp=this.base*(1-(G.st.bag?weight():0)*.026)*(this.slow||1)*(a.pose==='crouch'?0:1);
+    // テーブルの下にもぐっている間は、しゃがんだまま (立ち上がれない)
+    const under=this.w.low&&this.w.low(a.pos.x,a.pos.z);a.deep=under; // 天板に頭が当たらないよう低くなる
+    if(under&&a.pose!=='crouch'){a.pose='crouch';const t=performance.now();if(!(this.lowT>t)){this.lowT=t+2500;UI.toast('テーブルの下では立てないのだ。外に出てから立つのだ','no')}}
+    // しゃがんだまま動ける (ゆれの中で身を守っている時と、テーブルの下)。それ以外は動くと立つ
+    const crawl=a.pose==='crouch'&&(!!G.protect||under);
+    let v=Input.vec();const sp=this.base*(1-(G.st.bag?weight():0)*.026)*(this.slow||1)*(a.pose==='crouch'?(crawl?.38:0):1);
     if(v){this.path=null;this.pend=null}
-    if(v){if(a.pose==='crouch'){a.pose='stand'}const m=this.w.move(a.pos,v.x*sp*dt,v.z*sp*dt);a.face(v.x,v.z);a.speed=m?sp:0}
+    if(v){if(a.pose==='crouch'&&!crawl){a.pose='stand'}this.w.crawling=a.pose==='crouch';const m=this.w.move(a.pos,v.x*sp*dt,v.z*sp*dt);this.w.crawling=false;a.face(v.x,v.z);a.speed=m?sp:0}
+    else if(this.path&&this.path.length&&under){this.path=null;this.pend=null;a.speed=0}
     else if(this.path&&this.path.length){if(a.pose==='crouch')a.pose='stand';const[t,z]=this.path[0],dx=t-a.pos.x,dz=z-a.pos.z,l=Math.hypot(dx,dz);if(l<.12){this.path.shift()}else{const s=Math.min(l,sp*dt);const ok=this.w.move(a.pos,dx/l*s,dz/l*s);a.face(dx,dz);a.speed=sp;if(!ok){this.stuck=(this.stuck||0)+dt;if(this.stuck>.3){this.path=null;this.stuck=0}}else this.stuck=0}
       if(this.pend&&this.range(this.pend)<Math.min(this.pend.r,1.05)){const o=this.pend;this.stop();if(o.on)this.do(o)}else if(this.path&&!this.path.length&&this.pend){const o=this.pend;this.pend=null;if(o.on&&this.range(o)<o.r)this.do(o)}if(this.path&&!this.path.length)this.path=null}
     else a.speed=0;
