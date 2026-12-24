@@ -149,6 +149,8 @@ function buildHouse(st){const apt=st.home==='apt',n=apt?1:st.floors,multi=n>1,w=
   // いまいる階だけを映し、カメラと主人公の間にある物を消す
   w.see=(c,p)=>{const n=Math.min(w.fl.length-1,floorOf(p.x));w.cur=n;w.fl.forEach(K=>K.grp.visible=K.n===n);const K=w.fl[n],V=(k,v)=>K.SM[k].forEach(m=>m.visible=v);V('n',c.z>.05);V('w',c.x-K.ox>.05);V('s',c.z<K.D-.05);V('e',c.x-K.ox<K.W-.05);w.door.visible=n===0&&(c.z<K.D-.05||w.door.rotation.y>1);for(const a of w.actors)a.g.visible=floorOf(a.pos.x)===n;
     for(const f of[...w.falls,...K.occ]){if(f.down||f.soft||(Hero.climb&&!f.zone)){f.p.visible=true;continue}let hid=false;for(let i=1;i<=14&&!hid;i++){const k=i/14,x=lerp(p.x,c.x,k),z=lerp(p.z,c.z,k),y=lerp(1,c.y,k);hid=y<f.h+.15&&x>f.x-f.W/2-.2&&x<f.x+f.W/2+.2&&z>f.z-f.D/2-.2&&z<f.z+f.D/2+.2}f.p.visible=!hid}};
+  // 丈夫なテーブルの天板: 立ったままでは通れない。しゃがむと下にもぐれる
+  {const T=w.L.table;w.solid((T[0]+T[1])/2,(T[2]+T[3])/2,T[1]-T[0],T[3]-T[2],{crawl:true})}
   return w}
 
 // ===== 家のシーン =====
@@ -197,7 +199,7 @@ const House={
         for(const f of w.falls){if(f===w.shelf&&st.prep.includes('fix')){f.p.rotation.x=Math.sin(t*20)*.015;continue}f.zm.material.opacity=Math.max(0,.4-k*.5);const q=clamp((k-.25-((f.x*7)%5)*.12)/.55,0,1),e=q*q,A=(f.soft?1.45:f.dir==='z'?1.36:1.36)*e;f.p.rotation.set(f.dir==='z'?A:0,0,f.dir==='-x'?A:0);if(q>=1&&!f.down){f.down=true;Snd.p('crash');for(let i=0;i<4;i++)w.dust.burst(rand(f.zone.x0,f.zone.x1),.15,rand(f.zone.z0,f.zone.z1),9,1);f.s.on=false;if(f.soft){w.solid(f.x,f.z,f.W,f.D)}else{const z=f.zone;w.solid((z.x0+z.x1)/2,(z.z0+z.z1)/2,z.x1-z.x0,z.z1-z.z0,{fall:true})}w.grid=null;this.unstick()}}
         if(k>.5&&!this.dark){this.dark=true;w.hemi.intensity=.3;w.hemi.color.set('#9fb7e0');w.sun.intensity=.14;w.sun.color.set('#9db8ff');w.scene.background.set('#0d1722');w.glow.material.color.set('#4a5a80');w.lamp.intensity=1.15;w.lamp.distance=6.5}
         if(t>END){R.shake=0;G.protect=null;this.after()}}}},
-  unstick(){const a=Hero.a,w=this.w;for(const q of[a,...this.fam.filter(f=>!f.y).map(f=>f.a)])if(w.hit(q.pos.x,q.pos.z,w.rad)){w.makeGrid();const c=w.cell,n=w.near(Math.floor(q.pos.x/c),Math.floor(q.pos.z/c));if(n)q.set((n[0]+.5)*c,(n[1]+.5)*c)}},
+  unstick(){const a=Hero.a,w=this.w;for(const q of[a,...this.fam.filter(f=>!f.y).map(f=>f.a)]){w.crawling=q===a&&a.pose==='crouch';const hit=w.hit(q.pos.x,q.pos.z,w.rad);w.crawling=false;if(hit){w.makeGrid();const c=w.cell,n=w.near(Math.floor(q.pos.x/c),Math.floor(q.pos.z/c));if(n)q.set((n[0]+.5)*c,(n[1]+.5)*c)}}},
   judge(){const w=this.w,p=Hero.a.pos,st=G.st,guard=Hero.a.pose==='crouch',T4=w.L.table,table=p.x>T4[0]&&p.x<T4[1]&&p.z>T4[2]&&p.z<T4[3],bad=w.falls.find(f=>!(f===w.shelf&&st.prep.includes('fix'))&&p.x>f.zone.x0-.2&&p.x<f.zone.x1+.2&&p.z>f.zone.z0-.2&&p.z<f.zone.z1+.2);
     if(bad&&!table){st.quakeOK='hit';setTimeout(()=>hurt(`${bad.name}がたおれてきたのだ！ 家具からはなれるのだ。家具の固定も大事なのだ！`),350)}
     else if(!guard){st.quakeOK='stand';setTimeout(()=>hurt('立ったままだと、ころんだり物が当たったりするのだ。低くなって頭を守るのだ！'),350)}
