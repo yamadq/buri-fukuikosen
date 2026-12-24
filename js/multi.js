@@ -404,7 +404,7 @@ function mpMyState() {
     name: mpName(), phase: G.phase || '',
     x: a ? +a.pos.x.toFixed(2) : null, y: a ? +a.pos.y.toFixed(2) : 0,
     z: a ? +a.pos.z.toFixed(2) : null, dir: a ? +a.dir.toFixed(2) : 0,
-    speed: a ? +a.speed.toFixed(2) : 0, pose: a ? a.pose : 'stand',
+    speed: a ? +a.speed.toFixed(2) : 0, pose: a ? a.pose : 'stand', deep: !!(a && a.deep),
     bag: G.st && G.st.bag ? G.st.bag.length : 0,
     hearts: G.st ? G.st.hearts : 3, ready: !!MP.ready,
   };
@@ -597,6 +597,7 @@ function mpRender() {
     r.actor.dir = st.dir || 0;
     r.actor.speed = st.speed || 0;
     r.actor.pose = st.pose || 'stand';
+    r.actor.deep = !!st.deep; // テーブルの下では低くなる
     r.actor.bag.visible = (st.bag || 0) > 0;
     r.actor.hat.visible = myGroup === 'town';
     r.actor.update(1 / 60);
