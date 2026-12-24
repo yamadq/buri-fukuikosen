@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&
 const store={get(){try{return JSON.parse(localStorage.getItem('saihaza1'))||{}}catch(e){return{}}},set(o){try{localStorage.setItem('saihaza1',JSON.stringify({...this.get(),...o}))}catch(e){}}};
 
 const UI={
-  help(k){const h=$('help'),t=matchMedia('(pointer:coarse)').matches,K=(a,b)=>`<p><b>${a}</b>${b}</p>`;h.hidden=!k;if(!k)return;h.innerHTML=k==='map'?K('ドラッグ','道をなぞる')+K('マークをおす','説明を見る'):t?K('左の丸を動かす','歩く')+K('画面をスワイプ','視点を動かす')+K('黄色いボタン','調べる・拾う')+K('しゃがむボタン','しゃがむ・立つ'):K('W A S D','歩く')+K('矢印 ↑↓←→','視点を動かす')+K('E／スペース',k==='guard'?'身を守る':k==='walk'?'話す・調べる':'調べる・拾う')+K('R','しゃがむ・立つ')+K('V','近い・広め')+(k==='pack'?K('荷物をクリック','外に出す'):'')},
+  help(k){const h=$('help'),t=matchMedia('(pointer:coarse)').matches,K=(a,b)=>`<p><b>${a}</b>${b}</p>`;h.hidden=!k;if(!k)return;h.innerHTML=k==='map'?K('ドラッグ','道をなぞる')+K('マークをおす','説明を見る'):t?K('左の丸を動かす','歩く')+K('画面をスワイプ','視点を動かす')+(k==='guard'?K('黄色いボタン','身を守る（しゃがむ）'):K('黄色いボタン','調べる・拾う'))+K('しゃがむボタン','しゃがむ・立つ'):K('W A S D','歩く')+K('矢印 ↑↓←→','視点を動かす')+(k==='guard'?K('R','身を守る（しゃがむ）'):K('E／スペース',k==='walk'?'話す・調べる':'調べる・拾う')+K('R','しゃがむ'))+K('F','立つ')+K('V','近い・広め')+(k==='pack'?K('荷物をクリック','外に出す'):'')},
   sayT:0,sayQ:[],
   // まもるんのコメント。urgent=すぐ出す
   say(t,mood='talk',ms,urgent=true){ms=ms||Math.max(2800,t.length*105);if(!urgent&&this.sayT>performance.now()){this.sayQ.push([t,mood,ms]);return}this.sayQ.length=0;this._say(t,mood,ms)},
@@ -18,7 +18,7 @@ const UI={
   tasks(L){$('tasks').innerHTML=L.map(o=>`<li class="${o.done?'done':''} ${o.now?'now':''}">${esc(o.t)}</li>`).join('');$('tasks').hidden=!L.length},
   timer(s,label='のこり時間'){const e=$('timer');if(s==null){e.hidden=true;this.ls=null;return}e.hidden=false;const n=Math.max(0,Math.ceil(s));if(n!==this.ls){this.ls=n;$('tn').textContent=`${n/60|0}:${String(n%60).padStart(2,'0')}`;$('tl').textContent=label;e.className=n<=10?'hot':n<=25?'mid':'';if(n<=10&&n>0)Snd.p('tick')}},
   bag(show=true){const b=$('bag');b.hidden=!show;if(!show)return;const st=G.st;b.innerHTML=`<b>リュック<small>${st.bag.length}/${CAP}</small></b><div class="bs">${Array.from({length:CAP},(_,i)=>{const id=st.bag[i];return id?`<button data-i="${i}" title="${ITEMS[id].n}を出す" aria-label="${ITEMS[id].n}をリュックから出す">${iconSvg(id,40)}</button>`:'<i></i>'}).join('')}</div>`},
-  act(o){const e=$('act');if(!o){e.hidden=true;this.lastAct=null;return}if(this.lastAct===o&&!e.hidden)return;this.lastAct=o;e.hidden=false;e.innerHTML=`<kbd>E</kbd><span><small>${esc(o.verb||'しらべる')}</small>${esc(o.label)}</span>`},
+  act(o){const e=$('act');if(!o){e.hidden=true;this.lastAct=null;return}if(this.lastAct===o&&!e.hidden)return;this.lastAct=o;e.hidden=false;e.innerHTML=`${o.key===''?'':`<kbd>${o.key||'E'}</kbd>`}<span><small>${esc(o.verb||'しらべる')}</small>${esc(o.label)}</span>`},
   // 選択カード。{title,text,mood,opts:[{t,s,v}],time,html,wide} → 選んだ v。時間切れは 'timeout'
   card(c){return new Promise(res=>{G.play=false;const p=$('panel');p.className='on '+(c.cls||'');p.innerHTML=`<section class="card ${c.wide?'wide':''}" role="dialog" aria-modal="true">${c.time?'<i class="tb"><u></u></i>':''}${c.kick?`<p class="kick">${c.kick}</p>`:''}<h2>${c.title}</h2>${c.text?`<p class="tx">${c.text}</p>`:''}${c.html||''}<div class="opts ${c.col?'col':''}">${(c.opts||[{t:'つぎへ',v:1}]).map((o,i)=>`<button data-i="${i}" class="${o.cls||''}">${o.ic||''}<span>${o.t}${o.s?`<small>${o.s}</small>`:''}</span></button>`).join('')}</div></section>`;
     const opts=c.opts||[{v:1}];let done=false,tm;const end=v=>{if(done)return;done=true;clearTimeout(tm);p.className='';p.innerHTML='';p.onclick=null;G.play=!!c.resume;Snd.p('ui');res(v)};c.on?.(p,end);
@@ -58,13 +58,14 @@ const Hero={a:null,w:null,path:null,pend:null,lock:0,base:4.3,stepT:0,
     if(a.speed>.1){this.stepT-=dt;if(this.stepT<0){this.stepT=.31;Snd.p('step')}}}
 };
 G.action=()=>{if(!G.play)return;if(G.protect){if(Hero.a.pose!=='crouch')G.protect();return}Hero.do(Hero.nearest())};
-// いつでも、しゃがむ・立つ (R キー / しゃがむボタン)
-G.crouch=()=>{const a=Hero.a;if(!G.play||!a||Hero.busy||Hero.climb||Hero.lock>0||!['stand','crouch'].includes(a.pose))return;
+// いつでも、しゃがむ (R キー)・立つ (F キー)。画面のボタンは切りかえ
+G.crouch=mode=>{const a=Hero.a;if(!G.play||!a||Hero.busy||Hero.climb||Hero.lock>0||!['stand','crouch'].includes(a.pose))return;
+  const low=a.pose==='crouch';if((mode==='down'&&low)||(mode==='up'&&!low))return;
   if(a.pose==='crouch'&&Hero.w.low&&Hero.w.low(a.pos.x,a.pos.z)){UI.toast('テーブルの下では立てないのだ。外に出てから立つのだ','no');return}
   if(G.protect){G.protect();return} // ゆれの中は「身を守る」と同じ (反応の速さも記録される)
   if(a.pose==='crouch'){a.pose='stand'}else{Hero.stop();a.pose='crouch'}};
 UI.low=()=>{const e=$('crouch'),a=Hero.a,ok=G.play&&a&&!Hero.busy&&!Hero.climb&&['stand','crouch'].includes(a.pose);if(!ok){e.hidden=true;return}
-  const c=a.pose==='crouch',k=c?'c':'s';e.hidden=false;if(e._k===k)return;e._k=k;e.className=c?'on':'';e.setAttribute('aria-pressed',c);e.innerHTML=`<kbd>R</kbd><span>${c?'立つ':'しゃがむ'}</span>`};
+  const c=a.pose==='crouch',k=c?'c':'s';e.hidden=false;if(e._k===k)return;e._k=k;e.className=c?'on':'';e.setAttribute('aria-pressed',c);e.innerHTML=`<kbd>${c?'F':'R'}</kbd><span>${c?'立つ':'しゃがむ'}</span>`};
 $('crouch').onclick=()=>G.crouch();$('crouch').onmousedown=e=>e.preventDefault(); // フォーカスを取らない (スペースキーで押されないように)
 G.viewSwap=()=>{R.view=1-R.view;R.pd=0;Snd.p('ui')};
 G.tap=(x,y)=>{if(!Hero.w)return;const g=Input.ground(x,y,Hero.a.pos.y);let b=null,bd=52;for(const o of Hero.w.inter){if(!o.on||(o.when&&!o.when()))continue;const p=R.project(new V3(o.x,(o.y||1)+Hero.w.y(o.x,o.z)*(o.y?0:1),o.z)),d=Math.min(Math.hypot(p.x-x,p.y-y),Math.hypot(o.x-g.x,o.z-g.z)*60);if(d<bd){bd=d;b=o}}
@@ -89,7 +90,7 @@ const labelEls=[];
 function drawLabels(){drawBubs();const L=$('labels');let n=0;const act=G.play&&Hero.a&&!Hero.busy?Hero.nearest():null;
   if(Hero.a&&G.play)for(const o of Hero.w.inter){if(!o.on||(o.when&&!o.when()))continue;const d=Hero.range(o);const far=d>(o.far||3.4)&&o!==act;if(far&&o.kind!=='event')continue;const p=R.project(new V3(o.x,(o.y||1.1)+.42+(Hero.w.h?Hero.w.y(o.x,o.z):0),o.z));let edge=false;if(o.kind==='event'){if(!p.ok){p.x=innerWidth-p.x;p.y=innerHeight*.5}const x=clamp(p.x,26,innerWidth-26),y=clamp(p.y,150,innerHeight-170);edge=!p.ok||x!==p.x||y!==p.y;if(edge&&!p.ok&&x>26&&x<innerWidth-26)p.x=p.x>innerWidth/2?innerWidth-26:26;else p.x=x;p.y=y;if(far&&!edge)continue}else if(!p.ok||p.x<-40||p.x>innerWidth+40)continue;let e=labelEls[n];if(!e){e=document.createElement('span');labelEls.push(e);L.append(e)}e.hidden=false;const tx=edge?'！':o.label;if(e._t!==tx){e.textContent=tx;e._t=tx}e.className=(o===act?'on ':'')+(o.kind||'')+(o.tone||'')+(edge?' edge':'');e.style.transform=`translate(-50%,-100%) translate(${p.x|0}px,${p.y|0}px)`;n++}
   for(let i=n;i<labelEls.length;i++)labelEls[i].hidden=true;
-  UI.low();UI.act(G.protect&&G.play?{label:Hero.a.pose==='crouch'?'身を守っている':'身を守る',verb:'しゃがんで頭を'}:act);
+  UI.low();UI.act(G.protect&&G.play?(Hero.a.pose==='crouch'?{label:'身を守っている',verb:'しゃがんで頭を',key:''}:{label:'身を守る',verb:'しゃがんで頭を',key:'R'}):act);
   if(Hero.busy){const p=R.project(new V3(Hero.a.pos.x,Hero.a.pos.y+1.9,Hero.a.pos.z)),r=$('ring');r.style.transform=`translate(-50%,-50%) translate(${p.x|0}px,${p.y|0}px)`}}
 
 // ----- 毎フレーム -----
