@@ -1,15 +1,70 @@
-/* マルチプレイ用オーバーレイ (既存デザインには触れない) */
-#mp-lobby{position:fixed;left:10px;bottom:10px;z-index:60;background:rgba(255,252,244,.96);color:#17323b;
-  border:3px solid #17323b;border-radius:14px;padding:10px 12px;font-family:"Zen Kaku Gothic New",sans-serif;
-  box-shadow:0 4px 0 rgba(23,50,59,.35);max-width:min(320px,calc(100vw - 20px))}
-#mp-lobby h3{margin:0 0 6px;font-size:15px}
-#mp-lobby p{margin:4px 0;font-size:12px;line-height:1.5}
-#mp-lobby input{font:inherit;font-size:14px;padding:5px 8px;border:2px solid #17323b;border-radius:8px;width:110px}
-#mp-lobby .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
-#mp-lobby button{font:inherit;font-weight:700;font-size:13px;padding:6px 10px;border:2px solid #17323b;
-  border-radius:9px;background:#ffce1f;color:#17323b;cursor:pointer}
-#mp-lobby button.sub{background:#fff}
-#mp-lobby .err{color:#c22e1c;font-weight:700}
+/* マルチプレイ・入口画面 (既存デザインの色・角丸・太字に合わせる) */
+/* 入口画面 : ニックネーム / モード選択 / 部屋 / ロビー */
+#panel.entry.on{display:grid;background:linear-gradient(rgba(14,50,56,.72),rgba(14,50,56,.86))}
+.ent{display:grid;min-height:100%}
+.ent-card{display:grid;gap:12px}
+.ent-sub{font-weight:900;color:var(--deep)}
+.ent-logo{font:900 clamp(2.4rem,7vw,3.6rem)/1 "Dela Gothic One","Zen Kaku Gothic New",sans-serif;color:var(--ink);text-shadow:0 4px 0 #ffb39f;margin-bottom:6px}
+.ent-note{font-size:.92rem;color:#4b5a62}
+.ent-err{color:#c22e1c;font-weight:900;min-height:1.4em}
+.ent-hi{font-weight:700}
+.ent-link{background:none;border:0;padding:2px 4px;color:var(--deep);font-weight:900;text-decoration:underline;font-size:.9rem}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ent-modes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.ent-mode{display:grid;justify-items:center;gap:6px;padding:20px 16px 18px;border:3px solid var(--ink);border-radius:22px;background:#fff;
+  box-shadow:0 6px 0 rgba(23,50,59,.35);text-align:center;transition:transform .12s}
+.ent-mode:hover{transform:translateY(-3px)}.ent-mode:active{transform:translateY(4px);box-shadow:none}
+.ent-mode.solo{background:#e3f6f2}.ent-mode.multi{background:#fff4cc}
+.ent-mode b{font-size:1.45rem;font-weight:900}
+.ent-mode small{font-size:.9rem;font-weight:700;color:#4b5a62}
+.ent-ic{display:flex;justify-content:center;height:96px}
+.ent-ic .mp-av{width:88px;height:96px}
+.ent-ic.four .mp-av{width:58px;height:64px;margin:0 -6px;align-self:flex-end}
+.ent-who{margin-top:16px;font-weight:700;color:#fff}
+.ent-who .ent-link{color:#ffe071}
+/* 部屋に入る */
+.mpj .opts{margin-top:0}
+.mpj-or{display:flex;align-items:center;gap:10px;color:#4b5a62;font-weight:700;font-size:.9rem}
+.mpj-or::before,.mpj-or::after{content:"";flex:1;border-top:2px dashed var(--line)}
+.mpj-row{display:flex;gap:10px;align-items:stretch}
+.mpj-row .fl{flex:1}.mpj-row input{text-transform:uppercase;letter-spacing:.12em;width:100%}
+.mpj-row button{border:3px solid var(--ink);border-radius:14px;background:var(--yel);font-weight:900;padding:0 18px}
+/* まもるんの案内 (ゲーム中の吹き出しと同じ形) */
+.ent-say{display:flex;align-items:center;text-align:left}
+.ent-say .mm{width:72px;margin-right:-14px;z-index:1}
+.ent-say p{flex:1;background:var(--paper);border:4px solid var(--teal);border-radius:20px;padding:8px 16px 10px 24px;font-weight:700;line-height:1.5}
+.ent-say p b{display:block;font-size:.82rem;color:#0f7f73;font-weight:900}
+/* ロビー (3Dの集合場所の上に重ねる) */
+#panel.entry.mpl.on{display:block;background:none;padding:0;overflow:hidden}
+.mpl-top{position:absolute;left:16px;top:14px;display:flex;align-items:center;gap:12px;
+  background:rgba(23,50,59,.88);color:#fff;border-radius:18px;padding:8px 10px 8px 18px;border:3px solid #fff;white-space:nowrap}
+.mpl-code{display:flex;align-items:center;gap:10px;font-weight:900}
+.mpl-code small{font-size:.85rem;color:#ffe071}
+.mpl-code b{font:900 1.8rem/1 "Dela Gothic One","Zen Kaku Gothic New",sans-serif;letter-spacing:.14em}
+.mpl-top button{background:var(--yel);color:var(--ink);border-radius:12px;padding:6px 14px;font-weight:900;min-height:40px}
+.mpl-bottom{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(1060px,calc(100vw - 28px));display:grid;grid-template-columns:1fr 250px;gap:12px;align-items:center}
+.mpl-bottom .opts{margin-top:0;gap:8px}
+.mpl-bottom .opts button{min-height:50px;padding:6px 14px}
+.mpl-bottom .opts button{box-shadow:0 5px 0 rgba(23,50,59,.5)}
+#mpl-tags{position:absolute;inset:0;pointer-events:none}
+.mpl-tag{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:2px;will-change:transform;
+  background:rgba(23,50,59,.86);color:#fff;border:3px solid #fff;border-radius:14px;padding:3px 12px 6px;white-space:nowrap;
+  box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.mpl-tag::after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fff}
+.mpl-tag .pn{font:900 .95rem/1.3 "Dela Gothic One","Zen Kaku Gothic New",sans-serif;color:#fff;border-radius:8px;padding:0 8px;margin-top:-14px;border:2px solid #fff}
+.mpl-tag b{font-size:1.1rem;font-weight:900;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.mpl-tag small{font-size:.75rem;opacity:.85}
+.mpl-tag em{font-style:normal;font-size:.75rem;font-weight:900;border-radius:999px;padding:0 8px}
+.mpl-tag em.ld{background:var(--yel);color:var(--ink)}
+.mpl-tag.empty{background:rgba(23,50,59,.5);border-style:dashed;color:#d7dee0}
+@media (max-width:640px){
+  .ent-modes{grid-template-columns:1fr}
+  .mpl-top{top:8px;padding:6px 8px 6px 12px}.mpl-code b{font-size:1.3rem}
+  .mpl-bottom{grid-template-columns:1fr}
+  .mpl-bottom .opts.col{flex-direction:row}.mpl-bottom .opts.col button{flex:1 1 0}
+  .mpl-tag{padding:2px 8px 4px}.mpl-tag b{font-size:.95rem;max-width:6.5em}.mpl-tag small{display:none}
+  .ent-say .mm{width:56px}.ent-say p{font-size:.9rem}
+}
 #mp-bar{position:fixed;left:50%;transform:translateX(-50%);top:8px;text-align:center;z-index:60;background:rgba(23,50,59,.88);color:#fff;
   border-radius:12px;padding:7px 10px;font-family:"Zen Kaku Gothic New",sans-serif;font-size:12px;line-height:1.6;
   max-width:min(340px,calc(100vw - 20px))}
@@ -21,4 +76,7 @@
 .mp-name{position:fixed;left:0;top:0;z-index:40;pointer-events:none;transform:translate(-50%,-100%);
   font-family:"Zen Kaku Gothic New",sans-serif;font-size:12px;font-weight:900;color:#fff;
   background:rgba(23,50,59,.75);border:2px solid #fff;border-radius:999px;padding:1px 8px;white-space:nowrap}
-@media (max-width:640px){#mp-lobby{bottom:auto;top:10px}}
+
+#mp-bar .mem.off{opacity:.55}
+#mp-bar .mem.off .dot{background:transparent;border-width:2px}
+#mp-bar .mem.me{text-decoration:underline;text-underline-offset:3px}

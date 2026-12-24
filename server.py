@@ -3,6 +3,11 @@
 
 ゲームファイルの配信と、1〜4人ルームの状態・イベント同期を行う。
 進行イベント (start / doing / route / mapGo など) はリーダーだけが送れる。
+
+プレイヤー番号は「参加人数」ではなく 1P〜4P の固定スロットで管理する。
+room["slots"] は長さ4の配列で、各要素は参加中プレイヤーのID か None。
+退出・切断したプレイヤーのスロットだけが None に戻り、
+他のプレイヤーの番号は変わらない。新しく入った人は一番小さい空きスロットに入る。
 """
 import base64
 import json
@@ -19,14 +24,15 @@ from urllib.parse import urlparse
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("PORT", "8780"))
 MAX_PLAYERS = 4
-PLAYER_TIMEOUT = 30  # 秒。これ以上通信がないプレイヤーは退出扱い
-ROOM_TIMEOUT = 3600
+# 秒。これ以上通信がないプレイヤーは切断とみなして退出扱いにする
+PLAYER_TIMEOUT = float(os.environ.get("PLAYER_TIMEOUT", "60"))
+EMPTY_ROOM_TIMEOUT = 120  # 秒。だれもいない部屋を残しておく時間 (再接続用)
 
 # リーダーだけが送れる進行イベント
 LEADER_EVENTS = {
     "start", "doing", "quake", "scramble", "leaveWrong", "toMap",
     "route", "mapGo", "arrive", "townDead", "townTimeout", "toShelter",
-    "shelterDone", "finish", "overSync", "cardChoice",
+    "shelterDone", "finish", "overSync", "cardChoice", "lobby",
 }
 # 誰でも送れるイベント
 OPEN_EVENTS = {"ready", "chat"}
@@ -39,27 +45,47 @@ def now():
     return time.time()
 
 
+def remove_player(room, pid):
+    """プレイヤーを部屋から外し、そのスロットだけを空席に戻す。"""
+    p = room["players"].pop(pid, None)
+    if p is not None and room["slots"][p["slot"]] == pid:
+        room["slots"][p["slot"]] = None
+
+
 def clean_room(room):
     t = now()
-    room["players"] = {
-        pid: p for pid, p in room["players"].items()
-        if t - p["seen"] < PLAYER_TIMEOUT
-    }
-    if room["players"] and room["leader"] not in room["players"]:
-        # リーダーがいなくなったら一番古い参加者が引き継ぐ
-        room["leader"] = min(room["players"].values(), key=lambda p: p["joined"])["id"]
+    for pid, p in list(room["players"].items()):
+        if t - p["seen"] >= PLAYER_TIMEOUT:
+            remove_player(room, pid)  # 通信切断による退出
+    if room["players"]:
+        room["emptySince"] = None
+        if room["leader"] not in room["players"]:
+            # リーダーがいなくなったら一番古い参加者が引き継ぐ
+            room["leader"] = min(room["players"].values(), key=lambda p: p["joined"])["id"]
+    else:
+        room["leader"] = None
+        if room["emptySince"] is None:
+            room["emptySince"] = t
+
+
+def public_player(p):
+    return {"id": p["id"], "name": p["name"], "slot": p["slot"],
+            "color": p["slot"], "state": p["state"]}
 
 
 def snapshot(room, since=0):
     return {
         "room": room["code"],
         "leader": room["leader"],
+        "maxPlayers": MAX_PLAYERS,
+        # 1P〜4P の固定スロット。空席は None
+        "slots": [
+            public_player(room["players"][pid]) if pid else None
+            for pid in room["slots"]
+        ],
+        # 互換用: 参加者をスロット順に並べたもの
         "players": [
-            {
-                "id": p["id"], "name": p["name"], "color": p["color"],
-                "state": p["state"],
-            }
-            for p in sorted(room["players"].values(), key=lambda p: p["joined"])
+            public_player(room["players"][pid]) for pid in room["slots"] if pid
         ],
         "shared": room["shared"],
         "events": [e for e in room["events"] if e["seq"] > since],
@@ -137,37 +163,43 @@ class Handler(BaseHTTPRequestHandler):
             t = now()
             for code in list(rooms):
                 clean_room(rooms[code])
-                if not rooms[code]["players"] and t - rooms[code]["created"] > 60:
-                    del rooms[code]
-                elif t - rooms[code]["created"] > ROOM_TIMEOUT and not rooms[code]["players"]:
+                es = rooms[code]["emptySince"]
+                if es is not None and t - es > EMPTY_ROOM_TIMEOUT:
                     del rooms[code]
 
             if path == "/api/join":
-                name = str(data.get("name") or "プレイヤー")[:10]
+                name = str(data.get("name") or "").strip()[:10] or "プレイヤー"
                 code = str(data.get("room") or "").strip().upper()[:8]
                 if code:
                     room = rooms.get(code)
                     if room is None:
                         return self.send_json({"error": "部屋が見つかりません"}, 404)
-                    if len(room["players"]) >= MAX_PLAYERS:
-                        return self.send_json({"error": "部屋がいっぱいです (最大4人)"}, 409)
                 else:
                     code = new_code()
                     room = {
-                        "code": code, "players": {}, "leader": None,
-                        "events": [], "seq": 0, "shared": {}, "created": t,
+                        "code": code, "players": {}, "slots": [None] * MAX_PLAYERS,
+                        "leader": None, "events": [], "seq": 0, "shared": {},
+                        "created": t, "emptySince": t,
                     }
                     rooms[code] = room
+                free = [i for i, pid in enumerate(room["slots"]) if pid is None]
+                if not free:
+                    return self.send_json({"error": "部屋がいっぱいです (最大4人)"}, 409)
+                # 再接続のとき、前と同じ番号が空いていればそこへ戻す
+                want = data.get("slot")
+                slot = want if isinstance(want, int) and want in free else free[0]
                 pid = uuid.uuid4().hex[:12]
-                color = len(room["players"]) % MAX_PLAYERS
                 room["players"][pid] = {
-                    "id": pid, "name": name, "color": color,
+                    "id": pid, "name": name, "slot": slot,
                     "joined": t, "seen": t, "state": {},
                 }
+                room["slots"][slot] = pid
+                room["emptySince"] = None
                 if not room["leader"]:
                     room["leader"] = pid
                 snap = snapshot(room)
                 snap["playerId"] = pid
+                snap["slot"] = slot
                 snap["isLeader"] = room["leader"] == pid
                 return self.send_json(snap)
 
@@ -184,8 +216,6 @@ class Handler(BaseHTTPRequestHandler):
                 st = data.get("state") or {}
                 if isinstance(st, dict) and len(json.dumps(st)) < 8192:
                     player["state"] = st
-                    if st.get("name"):
-                        player["name"] = str(st["name"])[:10]
                 return self.send_json(snapshot(room, int(data.get("since") or 0)))
 
             if path == "/api/event":
@@ -206,10 +236,12 @@ class Handler(BaseHTTPRequestHandler):
                     room["shared"]["routePath"] = (data.get("data") or {}).get("path")
                 if etype == "start":
                     room["shared"]["started"] = True
+                if etype == "lobby":
+                    room["shared"]["started"] = False
                 return self.send_json({"ok": True, "seq": room["seq"]})
 
             if path == "/api/leave":
-                room["players"].pop(pid, None)
+                remove_player(room, pid)
                 clean_room(room)
                 return self.send_json({"ok": True})
 
