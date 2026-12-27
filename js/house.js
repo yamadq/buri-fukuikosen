@@ -245,7 +245,7 @@ const House={
     // 火が広がる
     if(this.fire){this.ft+=dt;const s=.62+this.ft*.028;this.fire.size=s;if(this.ft>18&&!st.fl.f2){st.fl.f2=1;UI.say('火が大きくなってきたのだ！ 急いで消すのだ！','shock')}if(this.ft>38){G.over('コンロの火が燃え広がってしまった。','ゆれがおさまったら、すぐに火を消すのだ。天井まで火がとどいたら、消さずににげるのだ！');return}}
     // ガラス
-    this.gt-=dt;const on=this.glass.some(g=>p.x>g.x0&&p.x<g.x1&&p.z>g.z0&&p.z<g.z1);Hero.slow=on&&!st.shoes?.55:1;if(on&&!st.shoes&&Hero.a.speed>.1&&this.gt<0){this.gt=9;if(!st.fl.gw){st.fl.gw=1;Snd.p('bad');Hero.stop();UI.say('そこはガラスなのだ！ もどって、赤い所をよけるのだ。近くで E をおすと、雑誌をしけるのだ！','shock',5200)}else hurt('いたい！ ガラスをふんだのだ！ 赤い所はよけるか、雑誌をしくのだ！')}
+    this.gt-=dt;const on=this.glass.some(g=>p.x>g.x0&&p.x<g.x1&&p.z>g.z0&&p.z<g.z1);Hero.slow=on&&!st.shoes?.55:1;if(on&&!st.shoes&&Hero.a.speed>.1&&this.gt<0){this.gt=9;if(!st.fl.gw){st.fl.gw=1;Snd.p('bad');Hero.stop();UI.say('そこはガラスなのだ！ もどって、赤い所をよけるのだ。近くで '+Keys.k1('act')+' をおすと、雑誌をしけるのだ！','shock',5200)}else hurt('いたい！ ガラスをふんだのだ！ 赤い所はよけるか、雑誌をしくのだ！')}
     // 家族がついてくる
     let q=0;for(const f of this.fam)if(f.follow){if(f.held){f.a.g.visible=true;f.a.pos.set(p.x+Math.sin(Hero.a.dir)*.3,p.y+.42,p.z+Math.cos(Hero.a.dir)*.3);f.a.dir=Hero.a.dir;f.a.pose='stand';f.a.speed=0;continue}followStep(w,f,p,dt,.95+q*.75);q++}
     // 余震

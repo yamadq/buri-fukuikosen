@@ -65,8 +65,10 @@ Entry.modeScreen = () => {
         <b>マルチプレイ</b><small>最大4人で、いっしょに避難しよう</small>
       </button>
     </div>
+    <p class="ent-kline"><button class="ent-link" id="ent-keys">キー・コントローラー設定</button></p>
   </div>`);
   $('ent-rn').onclick = () => { entryClick(); Entry.nickScreen(); };
+  $('ent-keys').onclick = () => { entryClick(); Keys.show(); };
   $('ent-solo').onclick = () => { entryClick(); Entry.mode = 'solo'; G.title(); };
   $('ent-multi').onclick = () => { entryClick(); Entry.mode = 'multi'; mpJoinScreen(); };
   setTimeout(() => $('ent-solo').focus(), 50);
