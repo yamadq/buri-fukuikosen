@@ -157,12 +157,14 @@ class World{
 }
 
 // ----- 操作 -----
-const Input={k:{},hold:null,init(cv){
-  // WASD=歩く / 矢印=視点
-  const map={KeyW:'u',KeyS:'d',KeyA:'l',KeyD:'r',ArrowUp:'vu',ArrowDown:'vd',ArrowLeft:'vl',ArrowRight:'vr'};this.touch=matchMedia('(pointer:coarse)').matches;
-  addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(map[e.code]){this.k[map[e.code]]=1;if(G.play)e.preventDefault()}
-    if(['KeyE','Space','Enter'].includes(e.code)&&G.play&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();G.action?.()}if(e.code==='KeyV'&&G.play&&!e.repeat)G.viewSwap();if((e.code==='KeyR'||e.code==='KeyF')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&G.play&&!e.repeat){e.preventDefault();G.crouch?.(e.code==='KeyR'?'down':'up')}});
-  addEventListener('keyup',e=>{if(map[e.code])this.k[map[e.code]]=0});addEventListener('blur',()=>{this.k={};this.hold=null;this.st=null});
+// k=キーボード / pk=コントローラーのボタン / ps,pl=コントローラーの左右スティック (keys.js が毎フレーム入れる)
+const Input={k:{},pk:{},ps:null,pl:null,hold:null,init(cv){
+  // どのキーで何をするかは keys.js の Keys.kb (キー設定で変えられる)
+  const MOVE=['u','d','l','r','vu','vd','vl','vr'];this.touch=matchMedia('(pointer:coarse)').matches;
+  addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const a=Keys.of(e.code);if(!a)return;Keys.use('kb');if(MOVE.includes(a)){this.k[a]=1;if(G.play)e.preventDefault();return}
+    if(!G.play||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(a==='act'&&e.target.tagName!=='BUTTON'){e.preventDefault();G.action?.()}if(a==='view')G.viewSwap();if(a==='down'||a==='up'){e.preventDefault();G.crouch?.(a)}});
+  addEventListener('keyup',e=>{for(const a of MOVE)if(Keys.kb[a].includes(e.code))this.k[a]=0});addEventListener('blur',()=>{this.k={};this.hold=null;this.st=null});
   const ray=new THREE.Raycaster();this.ground=(x,y,h=0)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},R.cam);const o=ray.ray.origin,d=ray.ray.direction,t=(h-o.y)/d.y;return{x:o.x+d.x*t,z:o.z+d.z*t}};
   // ドラッグ=視点を回す / クリック・タップ=そこへ歩く
   cv.addEventListener('pointerdown',e=>{if(!G.play)return;cv.setPointerCapture?.(e.pointerId);this.hold={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),sx:e.clientX,sy:e.clientY,drag:false}});
@@ -173,8 +175,9 @@ const Input={k:{},hold:null,init(cv){
   const s=document.getElementById('stick'),k=s.firstElementChild;let id=null;const mv=e=>{const r=s.getBoundingClientRect(),R0=r.width/2;let x=e.clientX-r.left-R0,y=e.clientY-r.top-R0;const l=Math.hypot(x,y),m=Math.min(l,R0*.72);if(l){x*=m/l;y*=m/l}k.style.transform=`translate(${x}px,${y}px)`;this.st=m>9?{x:x/(R0*.72),y:-y/(R0*.72)}:null};
   s.addEventListener('pointerdown',e=>{id=e.pointerId;s.setPointerCapture?.(id);mv(e);e.preventDefault()});s.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});const en=()=>{id=null;this.st=null;k.style.transform=''};s.addEventListener('pointerup',en);s.addEventListener('pointercancel',en)},
   // 矢印キー : ゆっくり動き出して、ゆっくり止まる
-  turn(dt){const k=this.k,v=G.opt.look||1,a=1-Math.exp(-dt*12);R.vy=lerp(R.vy,((k.vl||0)-(k.vr||0))*1.75*v,a);R.vp=lerp(R.vp,((k.vd||0)-(k.vu||0))*.85*v,a);if(Math.abs(R.vy)>.002)R.yaw+=R.vy*dt;if(Math.abs(R.vp)>.002)R.pd=clamp((R.pd||0)+R.vp*dt,-.42,.62)},
-  vec(){const k=this.k;let x=(k.r||0)-(k.l||0),y=(k.u||0)-(k.d||0);if(!x&&!y){if(!this.st)return null;x=this.st.x;y=this.st.y}const l=Math.max(1,Math.hypot(x,y)),f=Math.hypot(R.fwd.x,R.fwd.z)||1,fx=R.fwd.x/f,fz=R.fwd.z/f;return{x:(fx*y-fz*x)/l,z:(fz*y+fx*x)/l}}};
+  turn(dt){const K=this.key(),p=this.pl||{x:0,y:0},v=G.opt.look||1,a=1-Math.exp(-dt*12);R.vy=lerp(R.vy,(K('vl')-K('vr')-p.x)*1.75*v,a);R.vp=lerp(R.vp,(K('vd')-K('vu')+p.y)*.85*v,a);if(Math.abs(R.vy)>.002)R.yaw+=R.vy*dt;if(Math.abs(R.vp)>.002)R.pd=clamp((R.pd||0)+R.vp*dt,-.42,.62)},
+  key(){const k=this.k,p=this.pk;return a=>Math.max(k[a]||0,p[a]||0)},
+  vec(){const K=this.key();let x=K('r')-K('l'),y=K('u')-K('d');if(!x&&!y){const s=this.st||this.ps;if(!s)return null;x=s.x;y=s.y}const l=Math.max(1,Math.hypot(x,y)),f=Math.hypot(R.fwd.x,R.fwd.z)||1,fx=R.fwd.x/f,fz=R.fwd.z/f;return{x:(fx*y-fz*x)/l,z:(fz*y+fx*x)/l}}};
 
 // ----- 音 (すべてその場で合成) -----
 const Snd={on:true,ctx:null,
