@@ -79,6 +79,8 @@ const Keys = {
   // ---- コントローラーの読み取り (毎フレーム) ----
   prev: [], rep: 0, held: false, cur: null,
   poll(dt) {
+    // リュックをえらぶ状態は、コントローラーがなくても終わらせる (マウスでポーズ→タイトルへ など)
+    if (this.bagMode && (this.open || $('panel').className || !G.play || !this.items().length)) this.bagEnd();
     const gs = navigator.getGamepads ? [...navigator.getGamepads()].filter(g => g && g.connected && g.mapping === 'standard') : [];
     const g = gs[0] || null;
     this.gp = g;
@@ -96,7 +98,6 @@ const Keys = {
       return;
     }
     const panel = !!$('panel').className;
-    if (this.bagMode && (this.open || panel || !G.play || !this.items().length)) this.bagEnd();
     const menu = this.open || panel || !G.play || this.bagMode;
     const maps = !this.open && !panel && document.body.classList.contains('maps');
     Input.pk = {};
@@ -110,7 +111,12 @@ const Keys = {
       if (down(this.pad.up)) G.crouch?.('up');
       if (down(this.pad.view)) G.viewSwap?.();
       if (down(this.pad.bag)) this.bagStart();
-    } else if (this.bagMode && (down(this.pad.bag) || down(this.pad.down))) { this.bagEnd(); this.prev = btn; return; }
+    } else if (this.bagMode && (down(this.pad.bag) || down(this.pad.down))) {
+      this.bagEnd();
+      if (G.protect && down(this.pad.down)) G.crouch?.('down'); // 余震のときは1回でしゃがめるように
+      this.prev = btn;
+      return;
+    }
     if (down(this.pad.pause)) { if (this.open) this.close(); else { this.bagEnd(); $('quit').click(); } }
     else if (maps) this.mapPad(dt, btn, lx || rx, ly || ry);
     else {
@@ -197,6 +203,7 @@ const Keys = {
     $('bag').classList.remove('padpick');
     document.querySelectorAll('#bag .pad-on').forEach(x => x.classList.remove('pad-on'));
     this.cur = null;
+    if (document.activeElement?.closest('#bag')) document.activeElement.blur(); // E やスペースが荷物のボタンに行かないように
   },
 
   // ---- 地図: スティックで指マークを動かして、道をなぞる ----
