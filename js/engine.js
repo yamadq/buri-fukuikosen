@@ -163,7 +163,7 @@ const Input={k:{},pk:{},ps:null,pl:null,hold:null,init(cv){
   const MOVE=['u','d','l','r','vu','vd','vl','vr'];this.touch=matchMedia('(pointer:coarse)').matches;
   addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const a=Keys.of(e.code);if(!a)return;Keys.use('kb');if(MOVE.includes(a)){this.k[a]=1;if(G.play)e.preventDefault();return}
     if(!G.play||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
-    if(a==='act'&&e.target.tagName!=='BUTTON'){e.preventDefault();G.action?.()}if(a==='view')G.viewSwap();if(a==='down'||a==='up'){e.preventDefault();G.crouch?.(a)}});
+    if(a==='act'&&e.target.tagName!=='BUTTON'){e.preventDefault();G.action?.()}if(a==='view')G.viewSwap();if(a==='down'||a==='up'){e.preventDefault();G.crouch?.(a)}if(a==='bag')Keys.bagKey()});
   addEventListener('keyup',e=>{for(const a of MOVE)if(Keys.kb[a].includes(e.code))this.k[a]=0});addEventListener('blur',()=>{this.k={};this.hold=null;this.st=null});
   const ray=new THREE.Raycaster();this.ground=(x,y,h=0)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},R.cam);const o=ray.ray.origin,d=ray.ray.direction,t=(h-o.y)/d.y;return{x:o.x+d.x*t,z:o.z+d.z*t}};
   // ドラッグ=視点を回す / クリック・タップ=そこへ歩く

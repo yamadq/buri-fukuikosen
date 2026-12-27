@@ -6,18 +6,18 @@ const KEY_ACTS = [
   ['u', '前へ歩く'], ['d', '後ろへ歩く'], ['l', '左へ歩く'], ['r', '右へ歩く'],
   ['vu', '視点を上へ'], ['vd', '視点を下へ'], ['vl', '視点を左へ'], ['vr', '視点を右へ'],
   ['act', '調べる・拾う・話す'], ['down', 'しゃがむ（身を守る）'], ['up', '立つ'],
-  ['view', '近い・広め'], ['pause', 'ポーズ'],
+  ['view', '近い・広め'], ['bag', 'リュックから出す'], ['pause', 'ポーズ'],
 ];
 const KEY_MOVE = ['u', 'd', 'l', 'r', 'vu', 'vd', 'vl', 'vr'];
 const KEY_DEF_KB = {
   u: ['KeyW'], d: ['KeyS'], l: ['KeyA'], r: ['KeyD'],
   vu: ['ArrowUp'], vd: ['ArrowDown'], vl: ['ArrowLeft'], vr: ['ArrowRight'],
-  act: ['KeyE', 'Space', 'Enter'], down: ['KeyR'], up: ['KeyF'], view: ['KeyV'], pause: ['Escape'],
+  act: ['KeyE', 'Space', 'Enter'], down: ['KeyR'], up: ['KeyF'], view: ['KeyV'], bag: ['KeyB'], pause: ['Escape'],
 };
 // 標準配置: 0=下 1=右 2=左 3=上 4=L 5=R 6=ZL 7=ZR 8=− 9=＋ 10/11=スティック押しこみ 12-15=十字
 const KEY_DEF_PAD = {
   u: 12, d: 13, l: 14, r: 15, vu: -1, vd: -1, vl: 4, vr: 5,
-  act: 1, down: 0, up: 3, view: 2, pause: 9,
+  act: 1, down: 0, up: 3, view: 2, bag: 8, pause: 9,
 };
 const PAD_NAMES = {
   ns: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '＋', 'Lスティック押しこみ', 'Rスティック押しこみ', '十字↑', '十字↓', '十字←', '十字→', 'HOME', 'キャプチャー'],
@@ -64,14 +64,22 @@ const Keys = {
   use(v) {
     if (this.last === v) return;
     this.last = v;
+    this.relabel();
+  },
+  // 画面に出しているキー名を、いまの設定で書き直す
+  relabel() {
     if (UI.hk !== undefined && !$('help').hidden) UI.help(UI.hk);
+    $('crouch')._k = null;
+    UI.lastAct = null;
     UI.low?.();
   },
+  // 決定に使うボタン (「調べる」が「なし」でも A で決定できるように)
+  ok() { return this.pad.act >= 0 ? this.pad.act : 1; },
 
   // ---- コントローラーの読み取り (毎フレーム) ----
   prev: [], rep: 0, held: false, cur: null,
   poll(dt) {
-    const gs = navigator.getGamepads ? [...navigator.getGamepads()].filter(g => g && g.connected) : [];
+    const gs = navigator.getGamepads ? [...navigator.getGamepads()].filter(g => g && g.connected && g.mapping === 'standard') : [];
     const g = gs[0] || null;
     this.gp = g;
     if (!g) { Input.ps = Input.pl = null; Input.pk = {}; this.prev = []; this.mapCur(null); return; }
@@ -88,7 +96,8 @@ const Keys = {
       return;
     }
     const panel = !!$('panel').className;
-    const menu = this.open || panel || !G.play;
+    if (this.bagMode && (this.open || panel || !G.play || !this.items().length)) this.bagEnd();
+    const menu = this.open || panel || !G.play || this.bagMode;
     const maps = !this.open && !panel && document.body.classList.contains('maps');
     Input.pk = {};
     Input.ps = Input.pl = null;
@@ -100,8 +109,9 @@ const Keys = {
       if (down(this.pad.down)) G.crouch?.('down');
       if (down(this.pad.up)) G.crouch?.('up');
       if (down(this.pad.view)) G.viewSwap?.();
-    }
-    if (down(this.pad.pause)) { if (this.open) this.close(); else $('quit').click(); }
+      if (down(this.pad.bag)) this.bagStart();
+    } else if (this.bagMode && (down(this.pad.bag) || down(this.pad.down))) { this.bagEnd(); this.prev = btn; return; }
+    if (down(this.pad.pause)) { if (this.open) this.close(); else { this.bagEnd(); $('quit').click(); } }
     else if (maps) this.mapPad(dt, btn, lx || rx, ly || ry);
     else {
       this.mapCur(null);
@@ -113,29 +123,40 @@ const Keys = {
   // ---- 画面のボタンを、十字キー・スティックでえらぶ ----
   box(e) { return (e.matches('input') && e.closest('label') || e).getBoundingClientRect(); },
   items() {
-    const root = this.open ? $('keys') : $('panel').className ? $('panel') : document.body;
+    const root = this.open ? $('keys') : $('panel').className ? $('panel') : this.bagMode ? $('bag') : document.body;
+    const all = root === document.body;
     return [...root.querySelectorAll('button:not([disabled]),input[type=radio],input[type=checkbox]')].filter(e => {
       if (e.closest('[hidden]')) return false;
       const r = this.box(e);
-      return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight;
+      return r.width > 0 && r.height > 0 && (!all || (r.bottom > 0 && r.top < innerHeight));
     });
   },
   menuPad(dt, btn, lx, ly) {
-    const P = this.pad, b = i => i >= 0 && btn[i];
+    const P = this.pad, b = i => i >= 0 && btn[i], ok = this.ok();
     let dx = (btn[15] || b(P.r) ? 1 : 0) - (btn[14] || b(P.l) ? 1 : 0);
     let dy = (btn[13] || b(P.d) ? 1 : 0) - (btn[12] || b(P.u) ? 1 : 0);
     if (!dx && !dy) { if (Math.abs(lx) > .5) dx = Math.sign(lx); else if (Math.abs(ly) > .5) dy = Math.sign(ly); }
     const items = this.items();
     if (!items.length) return;
     const cur = items.includes(this.cur) ? this.cur : items.includes(document.activeElement) ? document.activeElement : null;
-    const push = b(P.act) && !this.prev[P.act];
+    const push = b(ok) && !this.prev[ok];
     if (!dx && !dy) { this.rep = 0; this.held = false; }
     if (!cur) { if (dx || dy || push) { this.focus(items.find(e => e.classList.contains('go')) || items[0]); this.rep = .32; this.held = true; } return; }
-    if (push) { cur.click(); return; }
+    if (push) { this.pick(cur, items); return; }
     if (!dx && !dy) return;
     if (this.rep > 0) { this.rep -= dt; return; }
     this.rep = this.held ? .12 : .32; // 押しっぱなしで、くり返し動く
     this.held = true;
+    this.step(cur, items, dx, dy);
+  },
+  // えらんでいるボタンを押す
+  pick(cur, items) {
+    const i = this.bagMode ? items.indexOf(cur) : -1;
+    cur.click();
+    if (this.bagMode) { const it = this.items(); if (it.length) this.focus(it[Math.min(i, it.length - 1)]); else this.bagEnd(); }
+  },
+  // 上下左右で、いちばん近いボタンへ
+  step(cur, items, dx, dy) {
     const c = this.box(cur), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
     let best = null, bs = 1e9;
     for (const e of items) {
@@ -155,6 +176,27 @@ const Keys = {
     t.classList.add('pad-on');
     e.focus({ preventScroll: true });
     t.scrollIntoView?.({ block: 'nearest' });
+  },
+  // ---- リュック: − でえらぶ状態にして、十字キーで荷物をえらび、決定で外に出す ----
+  bagMode: false,
+  bagStart() {
+    if (!G.canDrop || $('bag').hidden) { UI.toast('いまはリュックから出せないのだ'); return; }
+    this.bagMode = true;
+    Hero.stop?.();
+    const it = this.items();
+    if (!it.length) { this.bagMode = false; UI.toast('リュックは空っぽなのだ'); return; }
+    $('bag').classList.add('padpick');
+    this.focus(it[0]);
+    const pd = this.last === 'pad';
+    UI.toast(`出す荷物をえらんで ${pd ? this.padName(this.ok()) : this.keyName(this.kb.act[0])}。${this.k1('bag')} でもどる`);
+  },
+  bagKey() { if (this.bagMode) this.bagEnd(); else { Input.k = {}; this.bagStart(); } },
+  bagEnd() {
+    if (!this.bagMode) return;
+    this.bagMode = false;
+    $('bag').classList.remove('padpick');
+    document.querySelectorAll('#bag .pad-on').forEach(x => x.classList.remove('pad-on'));
+    this.cur = null;
   },
 
   // ---- 地図: スティックで指マークを動かして、道をなぞる ----
@@ -180,7 +222,7 @@ const Keys = {
     finally { c.setPointerCapture = o; }
   },
   mapPad(dt, btn, sx, sy) {
-    const P = this.pad, b = i => i >= 0 && btn[i];
+    const P = this.pad, b = i => i >= 0 && btn[i], ok = this.ok();
     if (!this.mp) this.mp = { x: innerWidth / 2, y: innerHeight / 2, drag: false };
     const p = this.mp;
     const dx = sx + (btn[15] || b(P.r) ? 1 : 0) - (btn[14] || b(P.l) ? 1 : 0);
@@ -189,7 +231,7 @@ const Keys = {
     p.x = clamp(p.x + clamp(dx, -1, 1) * sp, 4, innerWidth - 4);
     p.y = clamp(p.y + clamp(dy, -1, 1) * sp, 4, innerHeight - 4);
     this.mapCur(p);
-    const on = b(P.act), was = this.prev[P.act];
+    const on = b(ok), was = this.prev[ok];
     if (on && !was) {
       const el = document.elementFromPoint(p.x, p.y);
       if (el && el.id === 'mc') { p.drag = true; this.mapEv('pointerdown'); }
@@ -215,8 +257,7 @@ const Keys = {
     const o = $('keys');
     if (o) o.hidden = true;
     this.cur = null;
-    if (UI.hk !== undefined && !$('help').hidden) UI.help(UI.hk);
-    UI.low?.();
+    this.relabel();
   },
   draw() {
     const o = $('keys'), c = this.cap, w = (a, k) => c && c.a === a && c.kind === k;
@@ -246,26 +287,42 @@ const Keys = {
     if (this.last === 'pad') this.focus(b); else b.focus();
   },
   setKb(a, code) {
-    for (const [b] of KEY_ACTS) this.kb[b] = this.kb[b].filter(c => c !== code); // ほかの動作からは外す
+    const lost = [];
+    for (const [b, n] of KEY_ACTS) if (b !== a && this.kb[b].includes(code)) { // ほかの動作からは外す
+      this.kb[b] = this.kb[b].filter(c => c !== code);
+      if (!this.kb[b].length) lost.push(n);
+    }
     this.kb[a] = [code];
-    this.done(a, 'k');
+    this.done(a, 'k', lost, 'キー');
   },
   setPad(a, i) {
-    for (const [b] of KEY_ACTS) if (this.pad[b] === i) this.pad[b] = -1;
+    const lost = [];
+    for (const [b, n] of KEY_ACTS) if (b !== a && this.pad[b] === i) { this.pad[b] = -1; lost.push(n); }
     this.pad[a] = i;
-    this.done(a, 'p');
+    this.done(a, 'p', lost, 'ボタン');
   },
-  done(a, k) {
+  done(a, k, lost = [], what = '') {
     this.cap = null;
     this.save();
     this.draw();
     this.refocus(`[data-${k}="${a}"]`);
+    for (const n of lost) UI.toast(`「${n.replace(/（.*）/, '')}」の${what}がなくなったのだ`, 'no');
+    if (k === 'p' && a !== 'act' && this.pad.act < 0) UI.toast(`メニューの決定は ${this.padName(1)} でできるのだ`);
   },
 };
 Keys.load();
 
-// 設定画面でのキー入力 (ゲームより先に受け取る)
+// 設定画面・リュックをえらぶ時のキー入力 (ゲームより先に受け取る)
 addEventListener('keydown', e => {
+  if (Keys.bagMode && !Keys.open) {
+    const a = Keys.of(e.code), stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+    if (e.code === 'Escape' || a === 'bag') { stop(); if (!e.repeat) Keys.bagEnd(); return; }
+    const d = { u: [0, -1], vu: [0, -1], d: [0, 1], vd: [0, 1], l: [-1, 0], vl: [-1, 0], r: [1, 0], vr: [1, 0] }[a];
+    const items = Keys.items(), cur = items.includes(Keys.cur) ? Keys.cur : items[0];
+    if (d) { stop(); if (cur) Keys.step(cur, items, d[0], d[1]); return; }
+    if (a === 'act') { stop(); if (cur && !e.repeat) Keys.pick(cur, items); return; }
+    return;
+  }
   if (!Keys.open) return;
   const c = Keys.cap;
   if (c) {
@@ -274,6 +331,7 @@ addEventListener('keydown', e => {
     if (e.code === 'Escape') { Keys.cap = null; Keys.draw(); Keys.refocus(`[data-${c.kind === 'kb' ? 'k' : 'p'}="${c.a}"]`); return; }
     if (c.kind === 'pad') { if (e.code === 'Delete' || e.code === 'Backspace') Keys.setPad(c.a, -1); return; }
     if (e.code === 'Delete') { Keys.kb[c.a] = []; Keys.done(c.a, 'k'); return; }
+    if (/^(Control|Alt)/.test(e.code)) { UI.toast('CtrlとAltは使えないのだ', 'no'); return; }
     if (e.repeat || /^(Meta|OS)/.test(e.code)) return;
     Keys.setKb(c.a, e.code);
     return;
@@ -281,6 +339,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); Keys.close(); }
 }, true);
 addEventListener('gamepadconnected', e => {
+  if (e.gamepad.mapping !== 'standard') { UI.toast('このコントローラーは、ボタンの並びがわからないので使えないのだ', 'no'); return; }
   Keys.gp = e.gamepad;
   UI.toast(`コントローラーがつながったのだ！（${Keys.padName(Keys.pad.act)}で調べる）`, 'yes');
 });
