@@ -19,8 +19,7 @@ const entryClick = () => { try { Snd.start(); Snd.p('ui'); } catch (e) { /* 音�
 Entry.nickScreen = () => {
   const saved = G.nick || store.get().name || '';
   entryPanel(`<form class="card ent-card" id="ent-nf">
-    <p class="ent-sub">まもるんと学ぶ、にげるゲーム</p>
-    <h1 class="ent-logo">リアル災ハザ</h1>
+    <div class="ent-head"><p class="ent-sub">まもるんと学ぶ、伏木の防災ゲーム</p><h1 class="ent-logo">リアル災ハザ</h1></div>
     <h2>ニックネームを入れてください</h2>
     <label class="fl"><span class="vh">ニックネーム</span><input id="ent-nm" maxlength="10" autocomplete="off" placeholder="例：あおい" value="${esc(saved)}"></label>
     <div class="ent-say">${mamoSvg('happy')}<p><b>まもるん</b>ぼくは、まもるん。きみの名前を教えてほしいのだ！</p></div>
@@ -47,9 +46,9 @@ Entry.nickScreen = () => {
 Entry.titleExtra = () => {
   const t = document.querySelector('#panel .ttl');
   if (!t || t.querySelector('.ent-who')) return;
-  const w = document.createElement('p');
+  const w = document.createElement('div');
   w.className = 'ent-who';
-  w.innerHTML = `プレイヤー：<b>${esc(G.nick)}</b> <button class="ent-link" id="ent-rn">ニックネームを変える</button> <button class="ent-link" id="ent-keys">キー・コントローラー設定</button>`;
+  w.innerHTML = `<span>プレイヤー：<b>${esc(G.nick)}</b></span><button class="ent-link" id="ent-rn">ニックネームを変える</button> <button class="ent-link" id="ent-keys">キー・コントローラー設定</button>`;
   t.querySelector('.tb2').after(w);
   $('ent-rn').onclick = () => { entryClick(); Entry.nickScreen(); };
   $('ent-keys').onclick = () => { entryClick(); Keys.show(); };
