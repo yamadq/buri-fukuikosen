@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&
 const store={get(){try{return JSON.parse(localStorage.getItem('saihaza1'))||{}}catch(e){return{}}},set(o){try{localStorage.setItem('saihaza1',JSON.stringify({...this.get(),...o}))}catch(e){}}};
 
 const UI={
-  help(k){this.hk=k;const h=$('help'),pd=Keys.last==='pad',t=!pd&&matchMedia('(pointer:coarse)').matches,K=(a,b)=>`<p><b>${esc(a)}</b>${b}</p>`,N=a=>Keys.k1(a);h.hidden=!k;if(!k)return;h.innerHTML=k==='map'?K('ドラッグ','道をなぞる')+K('マークをおす','説明を見る'):t?K('左の丸を動かす','歩く')+K('画面をスワイプ','視点を動かす')+(k==='guard'?K('黄色いボタン','身を守る（しゃがむ）'):K('黄色いボタン','調べる・拾う'))+K('しゃがむボタン','しゃがむ・立つ'):K(pd?'Lスティック':['u','l','d','r'].map(N).join(' '),'歩く')+K(pd?'Rスティック':['vu','vd','vl','vr'].map(N).join(''),'視点を動かす')+(k==='guard'?K(N('down'),'身を守る（しゃがむ）'):K(pd?N('act'):Keys.all('act'),k==='walk'?'話す・調べる':'調べる・拾う')+K(N('down'),'しゃがむ'))+K(N('up'),'立つ')+K(N('view'),'近い・広め')+(k==='pack'?(pd?K(N('bag'),'リュックから出す'):K('荷物をクリック','外に出す')+K(N('bag'),'リュックから出す')):'')},
+  help(k){this.hk=k;const h=$('help'),pd=Keys.last==='pad',t=!pd&&matchMedia('(pointer:coarse)').matches,K=(a,b)=>`<p><b>${esc(a)}</b>${b}</p>`,N=a=>Keys.k1(a);h.hidden=!k;if(!k)return;h.innerHTML=k==='map'?K('ドラッグ','道をなぞる')+K('マークをおす','説明を見る'):t?K('左の丸を動かす','歩く')+K('画面をスワイプ','まわりを見る')+(k==='guard'?K('黄色いボタン','身を守る（しゃがむ）'):K('黄色いボタン','調べる・拾う'))+K('しゃがむボタン','しゃがむ・立つ'):K(pd?'Lスティック':['u','l','d','r'].map(N).join(' '),'歩く')+K(pd?'Rスティック':'マウス・'+['vu','vd','vl','vr'].map(N).join(''),'まわりを見る')+(k==='guard'?K(N('down'),'身を守る（しゃがむ）'):K(pd?N('act'):Keys.all('act'),k==='walk'?'話す・調べる':'調べる・拾う')+K(N('down'),'しゃがむ'))+K(N('up'),'立つ')+K(N('view'),'視野の広さ')+K(N('list'),'備えリスト')+(k==='pack'?(pd?K(N('bag'),'リュックから出す'):K('荷物をクリック','外に出す')+K(N('bag'),'リュックから出す')):'')},
   sayT:0,sayQ:[],
   // まもるんのコメント。urgent=すぐ出す
   say(t,mood='talk',ms,urgent=true){ms=ms||Math.max(2800,t.length*105);if(!urgent&&this.sayT>performance.now()){this.sayQ.push([t,mood,ms]);return}this.sayQ.length=0;this._say(t,mood,ms)},
@@ -37,7 +37,8 @@ const Hero={a:null,w:null,path:null,pend:null,lock:0,base:4.3,stepT:0,
   go(x,z,o){const w=this.w,a=this.a,low=a.pose==='crouch'&&w.pathLow,p=low?w.pathLow(a.pos.x,a.pos.z,x,z):w.path(a.pos.x,a.pos.z,x,z);if(p){this.path=p.slice(1);this.pend=o||null}
     else if(!low&&w.pathLow&&w.pathLow(a.pos.x,a.pos.z,x,z))UI.toast('しゃがむと、テーブルの下を通れるのだ','no')},
   range(o){return Math.hypot(o.x-this.a.pos.x,o.z-this.a.pos.z)},
-  nearest(){let b=null,d=1e9;for(const o of this.w.inter){if(!o.on||(o.when&&!o.when()))continue;const r=this.range(o);if(r<o.r&&r-(o.pri||0)<d){d=r-(o.pri||0);b=o}}return b},
+  // 1人称なので、近さに加えて「見ている方向」にある物を選ぶ
+  nearest(){let b=null,d=1e9;const f=R.fwd;for(const o of this.w.inter){if(!o.on||(o.when&&!o.when()))continue;const r=this.range(o);if(r>=o.r)continue;const dot=r>.5?((o.x-this.a.pos.x)*f.x+(o.z-this.a.pos.z)*f.z)/r:1,s=r-(o.pri||0)+(1-dot)*1.3;if(s<d){d=s;b=o}}return b},
   do(o){if(!o||this.busy||this.lock>0)return;this.stop();this.a.face(o.x-this.a.pos.x,o.z-this.a.pos.z);if(this.a.pose==='crouch')this.a.pose='stand';if(o.kind==='item'){takeItem(o);return}
     if(o.dur){this.busy={o,t:0};$('ring').hidden=false}else o.act(o)},
   update(dt){const a=this.a;if(!a)return;if(this.climb){const c=this.climb;c.t+=dt;c.f(c.t,dt);return}if(this.lock>0){this.lock-=dt;a.speed=0;return}
@@ -67,13 +68,13 @@ G.crouch=mode=>{const a=Hero.a;if(!G.play||!a||Hero.busy||Hero.climb||Hero.lock>
 UI.low=()=>{const e=$('crouch'),a=Hero.a,ok=G.play&&a&&!Hero.busy&&!Hero.climb&&['stand','crouch'].includes(a.pose);if(!ok){e.hidden=true;return}
   const c=a.pose==='crouch',k=c?'c':'s';e.hidden=false;if(e._k===k)return;e._k=k;e.className=c?'on':'';e.setAttribute('aria-pressed',c);e.innerHTML=`<kbd>${esc(Keys.k1(c?'up':'down'))}</kbd><span>${c?'立つ':'しゃがむ'}</span>`};
 $('crouch').onclick=()=>G.crouch();$('crouch').onmousedown=e=>e.preventDefault(); // フォーカスを取らない (スペースキーで押されないように)
-G.viewSwap=()=>{R.view=1-R.view;R.pd=0;Snd.p('ui')};
+G.viewSwap=()=>{R.view=1-R.view;Snd.p('ui');UI.toast(R.view?'視野：広い':'視野：ふつう')};
 G.tap=(x,y)=>{if(!Hero.w)return;const g=Input.ground(x,y,Hero.a.pos.y);let b=null,bd=52;for(const o of Hero.w.inter){if(!o.on||(o.when&&!o.when()))continue;const p=R.project(new V3(o.x,(o.y||1)+Hero.w.y(o.x,o.z)*(o.y?0:1),o.z)),d=Math.min(Math.hypot(p.x-x,p.y-y),Math.hypot(o.x-g.x,o.z-g.z)*60);if(d<bd){bd=d;b=o}}
   if(b){if(Hero.range(b)<(Input.touch?b.r:Math.min(b.r,1.15)))Hero.do(b);else if(!Input.touch)Hero.go(b.x,b.z,b)}else if(!Input.touch){Hero.go(g.x,g.z);tapMark(g.x,g.z)}};
 let tapM;function tapMark(x,z){const w=Hero.w;if(!tapM){tapM=new THREE.Mesh(new THREE.RingGeometry(.22,.32,24),new THREE.MeshBasicMaterial({color:'#fff',transparent:true,depthWrite:false}));tapM.rotation.x=-Math.PI/2}w.scene.add(tapM);tapM.position.set(x,w.y(x,z)+.06,z);tapM.userData.t=0}
 
-function takeItem(o){const st=G.st,it=ITEMS[o.item];if(st.bag.length>=CAP){Snd.p('bad');UI.toast(`リュックは${CAP}個まで。どれかを出そう`,'no');if(!st.fl.full){st.fl.full=1;UI.say('持てるのは5個だけなのだ。下のリュックの絵をおすと、いらない物を出せるのだ！')}return}
-  st.bag.push(o.item);st.seen.add(o.item);o.on=false;if(o.spr)o.spr.visible=false;Snd.p('pick');flyItem(o);UI.toast(`${it.n} を入れた${it.w>1?'（重い）':''}`,'yes');UI.bag();G.onTake?.(o.item)}
+function takeItem(o){const st=G.st,it=ITEMS[o.item];if(st.bag.length>=CAP){Snd.p('bad');UI.toast(`リュックは${CAP}個まで。どれかを出そう`,'no');if(!st.fl.full){st.fl.full=1;UI.say(`持てるのは${CAP}個だけなのだ。下のリュックの絵をおすと、いらない物を出せるのだ！`)}return}
+  st.bag.push(o.item);st.seen.add(o.item);o.on=false;if(o.spr)o.spr.visible=false;if(o.mk)o.mk.visible=false;Snd.p('pick');flyItem(o);UI.toast(`${it.n} を入れた${it.w>1?'（重い）':''}`,'yes');if(st.checked?.has(o.item)&&!st.fl['fd'+o.item]){st.fl['fd'+o.item]=1;UI.say(`事前に確認しておいたから、${it.n}を見つけられたのだ！`,'happy',2600)}UI.bag();G.onTake?.(o.item)}
 function dropItem(i){const st=G.st,id=st.bag[i];if(!id||!G.canDrop)return;st.bag.splice(i,1);const a=Hero.a.pos;Hero.w.addItem(id,a.x+rand(-.3,.3),a.z+rand(-.3,.3),.1);Snd.p('drop');UI.toast(`${ITEMS[id].n} を置いた`);UI.bag()}
 
 function hurt(why,mood='worry'){const st=G.st;if(st.hearts<=0)return;st.hearts--;Snd.p('hurt');UI.hearts();$('fx').classList.add('hurt');setTimeout(()=>$('fx').classList.remove('hurt'),420);if(why)UI.say(why,mood);if(st.hearts<=0)G.over('けがをして、動けなくなってしまった。','あわてず、まわりをよく見て動くのだ。身を守ることが、いちばん先なのだ！')}

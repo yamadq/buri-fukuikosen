@@ -127,3 +127,49 @@ body.film #sys,body.film #mamo{visibility:hidden}
 #padcur{position:fixed;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:4px solid #fff;background:rgba(255,180,0,.85);box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:55;pointer-events:none}
 #padcur[hidden]{display:none}
 #bag.padpick{box-shadow:0 0 0 4px #ffb400,0 6px 20px rgba(0,0,0,.4)}
+
+/* ===== 1人称・伏木マップ・備え (追加) ===== */
+#cross{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;z-index:5}
+#cross::before,#cross::after{content:'';position:absolute;background:rgba(255,255,255,.85);box-shadow:0 0 2px #0008}
+#cross::before{left:6px;top:0;width:2px;height:14px}#cross::after{top:6px;left:0;height:2px;width:14px}
+#hud[hidden] ~ #cross,body.maps #cross{display:none}
+#alert{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:30;background:#d92d1f;color:#fff;border:4px solid #fff;border-radius:14px;padding:10px 22px;text-align:center;box-shadow:0 6px 24px #0007;animation:alp 1.2s ease-in-out infinite;pointer-events:none;max-width:92vw}
+#alert b{display:block;font:900 clamp(22px,3.6vw,36px)/1.15 "Zen Kaku Gothic New",sans-serif;letter-spacing:.08em}
+#alert span{font-weight:700;font-size:clamp(13px,1.7vw,17px)}
+@keyframes alp{50%{background:#ff4b2b}}
+.msel .mlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:10px 0}
+.msel .mlist button{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:4px;padding:10px;border-radius:14px;border:3px solid #d8dee2;background:#fff;color:#17323b;cursor:pointer;font:inherit}
+.msel .mlist button:hover,.msel .mlist button:focus-visible{border-color:#1fb8a4;outline:none;transform:translateY(-2px)}
+.msel .mlist button.cur{border-color:#ffb21f}
+.msel canvas{width:100%;height:auto;border-radius:8px;background:#eef0e4}
+.msel b{font-size:17px}.msel small{color:#5a6a72}.msel .ft{font-size:13px}
+.msel ul{margin:2px 0 0;padding-left:1.2em;font-size:12.5px;line-height:1.45}
+.srcs,.note{font-size:12px;color:#5a6a72;line-height:1.5}.srcs a,.note a{color:#1a6f8f}
+.srcl{line-height:1.9;padding-left:1.2em}.srcl a{color:#1a6f8f}
+.pl{padding-left:1.2em;line-height:1.6;text-align:left}.pl b{display:block;color:#0f6b48}
+.hz{display:flex;gap:12px;flex-wrap:wrap;text-align:left;font-size:14px}.hz img{width:min(320px,100%);border-radius:8px}.hz>div{flex:1;min-width:220px}.hz ul{padding-left:1.2em}
+.ckl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;text-align:left}
+.ckl p{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:6px;margin:0;padding:6px;border-radius:10px;background:#eef7f2;font-size:13px}
+.ckl p svg{grid-row:span 2}.ckl p.no{background:#f4f0ee;color:#6a5a55}.ckl p.no svg{filter:grayscale(1) opacity(.45)}
+.ckp{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ckp p{margin:0;padding:5px 10px;border-radius:20px;font-size:13px;background:#eef7f2}.ckp p.no{background:#f4f0ee}
+.miss{text-align:left;background:#fff8e1;border-radius:12px;padding:8px 14px;margin-top:10px}.miss ul{margin:4px 0 0;padding-left:1.2em;line-height:1.6}
+.res .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;margin:10px 0}.res .r2>div{background:#f3f6f7;border-radius:12px;padding:8px 12px}.res .r2 ul{padding-left:1.2em;margin:4px 0}
+.res .r2 .g{display:inline-block;background:#1fb8a4;color:#fff;border-radius:10px;padding:1px 8px;margin:2px;font-size:13px}
+.res .sub{text-align:left;background:#eef5fb;border-radius:12px;padding:8px 14px;margin:10px 0}.res .sub ul{padding-left:1.2em;line-height:1.6}.res .sub li b{margin-right:.5em;color:#1a5f8a}
+.set .note{margin:6px 0 0}
+@media (max-width:640px){.res .r2{grid-template-columns:1fr}}
+#memo{display:none}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  body.printing>*:not(#memo){display:none!important}
+  body.printing{background:#fff!important}
+  body.printing #memo{display:block;color:#000;font:11pt/1.45 "Zen Kaku Gothic New",sans-serif}
+  #memo h1{font-size:20pt;margin:0 0 2mm;border-bottom:2pt solid #000}#memo h1 small{font-size:11pt;font-weight:500}
+  #memo h2{font-size:12pt;margin:3mm 0 1mm;border-left:4pt solid #000;padding-left:2mm}
+  #memo .big{font-size:16pt;font-weight:900;margin:0}
+  #memo .mm2{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+  #memo img{width:100%;filter:grayscale(1) contrast(1.3);border:1pt solid #000}
+  #memo table{width:100%;border-collapse:collapse;font-size:10pt}#memo td{border-bottom:.5pt solid #000;padding:1mm}
+  #memo ul{margin:0;padding-left:5mm;font-size:10pt}#memo .sm,#memo .ft{font-size:9pt}#memo .ft{border-top:1pt solid #000;margin-top:4mm;padding-top:2mm}
+}
+body.maps #ck,body.maps #vw{display:none}

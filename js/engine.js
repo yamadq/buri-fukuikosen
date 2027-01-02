@@ -42,16 +42,19 @@ const R = {
   size(){const w=innerWidth,h=innerHeight;this.r.setSize(w,h,false);this.cam.aspect=w/h;this.portrait=w/h<.8;this.cam.updateProjectionMatrix()},
   // うしろからの視点。向きは自分で回したときだけ変わる (勝手に回すと酔うため)。V キーで近い/広めを切りかえ
   yaw:0,view:0,VIEW:{house:[{d:5.2,p:.42,f:50},{d:8,p:.66,f:46}],town:[{d:7,p:.33,f:52},{d:12,p:.6,f:47}],hall:[{d:6.4,p:.40,f:50},{d:10.5,p:.64,f:46}]},fwd:{x:0,z:-1},vy:0,vp:0,
-  look3(a,w,dt,snap){const V=this.VIEW[w.cam||'house'][this.view],P=a.pos;if(snap){this.yaw=a.dir;this.vy=this.vp=0}
-    const s=Math.sin(this.yaw),c=Math.cos(this.yaw);this.pit=lerp(this.pit??V.p,clamp(V.p+(this.pd||0),.06,1.2),snap?1:1-Math.exp(-dt*14));let D=V.d*(this.portrait?1.3:1);const cp=Math.cos(this.pit),sp=Math.sin(this.pit),ty=P.y+1.2;
-    // 建物の中にカメラが入らないように近づける
-    for(let k=.8;k<D;k+=.35){const x=P.x-s*cp*k,z=P.z-c*cp*k,y=ty+sp*k;if(w.solids.some(o=>o.on&&o.H&&x>o.x0-.25&&x<o.x1+.25&&z>o.z0-.25&&z<o.z1+.25&&y<o.H+.2)){D=Math.max(1.8,k-.35);break}}
-    this.cd=lerp(this.cd??D,D,snap?1:1-Math.exp(-dt*(D<this.cd?9:1.6)));const L=this.look;L.x=P.x;L.z=P.z;L.y=snap?ty:lerp(L.y,ty,1-Math.exp(-dt*9));
-    const q=this.shake*(G.opt?.soft?.05:.2),r=()=>(Math.random()-.5)*q;let y=L.y+sp*this.cd;if(w.h)y=Math.max(y,w.y(L.x-s*cp*this.cd,L.z-c*cp*this.cd)+.8);const ox=r(),oy=r()*.6,oz=r();this.cam.position.set(L.x-s*cp*this.cd+ox,y+oy,L.z-c*cp*this.cd+oz);this.cam.lookAt(L.x+ox,L.y+oy,L.z+oz);this.fov(V.f);this.fwd={x:s,z:c};w.see?.(this.cam.position,P)},
+  // 1人称 (自分の目から見る)。pd=上下の向き(+で下)。V キーで視野のせまい/広いを切りかえ
+  look3(a,w,dt,snap){const P=a.pos;if(snap){this.yaw=a.dir;this.vy=this.vp=0;this.pd=0}
+    const eye=a.deep?.5:{crouch:.92,lie:.32,floor:.62,sit:1.02,cook:1.5}[a.pose]??1.55,ty=P.y+eye*(a.o?.scale||1);this.eh=snap||this.eh==null?ty:lerp(this.eh,ty,1-Math.exp(-dt*10));
+    const s=Math.sin(this.yaw),c=Math.cos(this.yaw),pit=clamp(this.pd||0,-1.1,1.25),cp=Math.cos(pit),sp=Math.sin(pit);
+    const q=this.shake*(G.opt?.soft?.05:.16),r=()=>(Math.random()-.5)*q,ox=r(),oy=r()*.7,oz=r();
+    if(this.cam.near!==.06){this.cam.near=.06;this.cam.updateProjectionMatrix()}
+    this.cam.position.set(P.x+s*.08+ox,this.eh+oy,P.z+c*.08+oz);this.look.set(P.x,P.y,P.z);this.cam.up.set(r()*.6,1,r()*.6).normalize();
+    this.cam.lookAt(this.cam.position.x+s*cp,this.cam.position.y-sp,this.cam.position.z+c*cp);this.cam.up.set(0,1,0);
+    this.fov((this.view?84:70)+(this.portrait?14:0));this.fwd={x:s,z:c};w.see?.(this.cam.position,P);a.g.visible=false},
   // ムービー用の固定カメラ
-  shot(p,l,f=40){const q=this.shake*(G.opt?.soft?.15:.6),r=()=>(Math.random()-.5)*q;this.cam.position.set(p[0]+r(),p[1]+r(),p[2]+r());this.look.set(l[0],l[1],l[2]);this.cam.lookAt(l[0]+r()*.4,l[1]+r()*.4,l[2]);this.fov(this.portrait?f*1.55:f)},
+  shot(p,l,f=40){if(this.cam.near!==.1){this.cam.near=.1;this.cam.updateProjectionMatrix()}const q=this.shake*(G.opt?.soft?.15:.6),r=()=>(Math.random()-.5)*q;this.cam.position.set(p[0]+r(),p[1]+r(),p[2]+r());this.look.set(l[0],l[1],l[2]);this.cam.lookAt(l[0]+r()*.4,l[1]+r()*.4,l[2]);this.fov(this.portrait?f*1.55:f)},
   fov(f){if(Math.abs(this.cam.fov-f)>.05){this.cam.fov=f;this.cam.updateProjectionMatrix()}},
-  follow(t,dt,snap){const k=snap?1:1-Math.exp(-dt*5);this.look.lerp(t,k);this.dist=lerp(this.dist,this.wantDist*(this.portrait?1.25:1),snap?1:1-Math.exp(-dt*3));
+  follow(t,dt,snap){if(this.cam.near!==1){this.cam.near=1;this.cam.updateProjectionMatrix()}const k=snap?1:1-Math.exp(-dt*5);this.look.lerp(t,k);this.dist=lerp(this.dist,this.wantDist*(this.portrait?1.25:1),snap?1:1-Math.exp(-dt*3));
     const s=this.shake*(G.opt?.soft?.25:1),j=()=>(Math.random()-.5)*s;this.cam.position.copy(this.look).addScaledVector(this.off,this.dist);this.cam.position.x+=j();this.cam.position.y+=j()*.6;this.cam.position.z+=j();this.fov(26);this.fwd={x:-this.off.x,z:-this.off.z};this.cam.lookAt(this.look.x+j()*.5,this.look.y,this.look.z+j()*.5)},
   // 処理が重い端末では画質を下げる
   perf(dt){this.t=(this.t||0)+dt;this.f=(this.f||0)+1;if(this.t>2.5){const fps=this.f/this.t;if(fps<26&&this.dpr>.8&&!document.hidden){this.dpr=Math.max(.8,this.dpr*.75);this.r.setPixelRatio(this.dpr);this.size()}else if(fps<18&&this.r.shadowMap.enabled&&!document.hidden){this.r.shadowMap.enabled=false;G.world?.scene.traverse(o=>o.material&&(o.material.needsUpdate=true))}this.t=this.f=0}},
@@ -67,7 +70,6 @@ function itemSprite(id,s=.5){const m=new THREE.Sprite(new THREE.SpriteMaterial({
 // 絵(SVG)をそのまま立てる
 function svgSprite(svg,s=1,w=256){const c=document.createElement('canvas');c.width=c.height=w;const t=new THREE.CanvasTexture(c),im=new Image();im.onload=()=>{c.getContext('2d').drawImage(im,0,0,w,w);t.needsUpdate=true};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'));const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));m.scale.set(s,s,1);return m}
 // 隠しアイテムの光 : 3秒に1回、キラッと光る
-let glT;function glint(){if(!glT){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.translate(32,32);for(const[r,a]of[[30,0],[16,.785]]){g.save();g.rotate(a);g.fillStyle='#fff6c8';g.beginPath();for(let i=0;i<8;i++){const R=i%2?3.5:r,q=i*Math.PI/4;g.lineTo(Math.cos(q)*R,Math.sin(q)*R)}g.fill();g.restore()}glT=new THREE.CanvasTexture(c)}const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glT,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending}));m.renderOrder=6;const o=rand(3);m.onBeforeRender=()=>{const t=(performance.now()/1000+o)%2.6,k=t<.9?Math.sin(t/.9*Math.PI):0;m.material.opacity=k;const z=.12+.42*k;m.scale.set(z,z,1);m.material.rotation=t*.8};return m}
 function markSprite(txt,bg='#ff5436',fg='#fff'){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle=bg;g.beginPath();g.arc(64,54,46,0,7);g.fill();g.beginPath();g.moveTo(44,92);g.lineTo(84,92);g.lineTo(64,122);g.fill();g.lineWidth=7;g.strokeStyle='#fff';g.beginPath();g.arc(64,54,46,0,7);g.stroke();g.fillStyle=fg;g.font='900 66px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,64,58);
   const m=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));m.scale.set(1,1,1);m.renderOrder=9;return m}
 
@@ -163,25 +165,29 @@ const Input={k:{},pk:{},ps:null,pl:null,hold:null,init(cv){
   const MOVE=['u','d','l','r','vu','vd','vl','vr'];this.touch=matchMedia('(pointer:coarse)').matches;
   addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const a=Keys.of(e.code);if(!a)return;Keys.use('kb');if(MOVE.includes(a)){this.k[a]=1;if(G.play)e.preventDefault();return}
     if(!G.play||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
-    if(a==='act'&&e.target.tagName!=='BUTTON'){e.preventDefault();G.action?.()}if(a==='view')G.viewSwap();if(a==='down'||a==='up'){e.preventDefault();G.crouch?.(a)}if(a==='bag')Keys.bagKey()});
+    if(a==='act'&&e.target.tagName!=='BUTTON'){e.preventDefault();G.action?.()}if(a==='view')G.viewSwap();if(a==='down'||a==='up'){e.preventDefault();G.crouch?.(a)}if(a==='bag')Keys.bagKey();if(a==='list')G.checkList?.()});
   addEventListener('keyup',e=>{for(const a of MOVE)if(Keys.kb[a].includes(e.code))this.k[a]=0});addEventListener('blur',()=>{this.k={};this.hold=null;this.st=null});
   const ray=new THREE.Raycaster();this.ground=(x,y,h=0)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},R.cam);const o=ray.ray.origin,d=ray.ray.direction,t=(h-o.y)/d.y;return{x:o.x+d.x*t,z:o.z+d.z*t}};
   // ドラッグ=視点を回す / クリック・タップ=そこへ歩く
   cv.addEventListener('pointerdown',e=>{if(!G.play)return;cv.setPointerCapture?.(e.pointerId);this.hold={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),sx:e.clientX,sy:e.clientY,drag:false}});
-  cv.addEventListener('pointermove',e=>{const h=this.hold;if(!h||h.id!==e.pointerId)return;const dx=e.clientX-h.x,dy=e.clientY-h.y;h.x=e.clientX;h.y=e.clientY;if(Math.hypot(h.x-h.sx,h.y-h.sy)>10)h.drag=true;if(h.drag){const v=G.opt.look||1;R.yaw-=dx*.0052*v;R.pd=clamp((R.pd||0)+dy*.0032*v,-.42,.62)}});
-  const up=e=>{const h=this.hold;if(!h||h.id!==e.pointerId)return;this.hold=null;if(G.play&&!h.drag&&performance.now()-h.t<400)G.tap?.(h.x,h.y)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>this.hold=null);
-  cv.addEventListener('wheel',e=>{if(!G.play)return;R.view=e.deltaY>0?1:0},{passive:true});
+  cv.addEventListener('pointermove',e=>{const h=this.hold;if(!h||h.id!==e.pointerId)return;const dx=e.clientX-h.x,dy=e.clientY-h.y;h.x=e.clientX;h.y=e.clientY;if(Math.hypot(h.x-h.sx,h.y-h.sy)>10)h.drag=true;if(h.drag&&!document.pointerLockElement){const v=G.opt.look||1;R.yaw-=dx*.0052*v;R.pd=clamp((R.pd||0)+dy*.0045*v,-1.1,1.25)}});
+  // マウス : 画面をクリックすると視点がマウスについてくる (Esc でもどる)
+  addEventListener('mousemove',e=>{if(document.pointerLockElement!==cv||!G.play)return;const v=G.opt.look||1;R.yaw-=e.movementX*.0026*v;R.pd=clamp((R.pd||0)+e.movementY*.0026*v,-1.1,1.25)});
+  const up=e=>{const h=this.hold;if(!h||h.id!==e.pointerId)return;this.hold=null;if(G.play&&!h.drag&&performance.now()-h.t<400){if(document.pointerLockElement===cv)G.action?.();else{G.tap?.(h.x,h.y);if(e.pointerType==='mouse'&&!this.touch&&G.opt.lock!==false)cv.requestPointerLock?.()}}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>this.hold=null);
+  
   // スマホ用のスティック
   const s=document.getElementById('stick'),k=s.firstElementChild;let id=null;const mv=e=>{const r=s.getBoundingClientRect(),R0=r.width/2;let x=e.clientX-r.left-R0,y=e.clientY-r.top-R0;const l=Math.hypot(x,y),m=Math.min(l,R0*.72);if(l){x*=m/l;y*=m/l}k.style.transform=`translate(${x}px,${y}px)`;this.st=m>9?{x:x/(R0*.72),y:-y/(R0*.72)}:null};
   s.addEventListener('pointerdown',e=>{id=e.pointerId;s.setPointerCapture?.(id);mv(e);e.preventDefault()});s.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});const en=()=>{id=null;this.st=null;k.style.transform=''};s.addEventListener('pointerup',en);s.addEventListener('pointercancel',en)},
   // 矢印キー : ゆっくり動き出して、ゆっくり止まる
-  turn(dt){const K=this.key(),p=this.pl||{x:0,y:0},v=G.opt.look||1,a=1-Math.exp(-dt*12);R.vy=lerp(R.vy,(K('vl')-K('vr')-p.x)*1.75*v,a);R.vp=lerp(R.vp,(K('vd')-K('vu')+p.y)*.85*v,a);if(Math.abs(R.vy)>.002)R.yaw+=R.vy*dt;if(Math.abs(R.vp)>.002)R.pd=clamp((R.pd||0)+R.vp*dt,-.42,.62)},
+  turn(dt){const K=this.key(),p=this.pl||{x:0,y:0},v=G.opt.look||1,a=1-Math.exp(-dt*12);R.vy=lerp(R.vy,(K('vl')-K('vr')-p.x)*1.75*v,a);R.vp=lerp(R.vp,(K('vd')-K('vu')+p.y)*1.1*v,a);if(Math.abs(R.vy)>.002)R.yaw+=R.vy*dt;if(Math.abs(R.vp)>.002)R.pd=clamp((R.pd||0)+R.vp*dt,-1.1,1.25)},
   key(){const k=this.k,p=this.pk;return a=>Math.max(k[a]||0,p[a]||0)},
   vec(){const K=this.key();let x=K('r')-K('l'),y=K('u')-K('d');if(!x&&!y){const s=this.st||this.ps;if(!s)return null;x=s.x;y=s.y}const l=Math.max(1,Math.hypot(x,y)),f=Math.hypot(R.fwd.x,R.fwd.z)||1,fx=R.fwd.x/f,fz=R.fwd.z/f;return{x:(fx*y-fz*x)/l,z:(fz*y+fx*x)/l}}};
 
 // ----- 音 (すべてその場で合成) -----
 const Snd={on:true,ctx:null,
-  start(){if(this.ctx){this.ctx.resume?.();return}try{const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();this.out=this.ctx.createGain();this.out.gain.value=this.on?.5:0;this.out.connect(this.ctx.destination);const n=this.ctx.sampleRate*2,b=this.ctx.createBuffer(1,n,this.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;this.nb=b}catch(e){this.ctx=null}},
+  start(){if(this.ctx){if(this.ctx.state!=='running')this.ctx.resume?.().then(()=>this.kick());return}try{const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();this.out=this.ctx.createGain();this.out.gain.value=this.on?.5:0;this.out.connect(this.ctx.destination);const n=this.ctx.sampleRate*2,b=this.ctx.createBuffer(1,n,this.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;this.nb=b;this.kick()}catch(e){this.ctx=null}},
+  // BGM は音の準備ができてから鳴らす (T16 : 準備前に切りかえると、ずっと鳴らなかった)
+  kick(){if(this.want&&!this.iv&&this.ctx&&this.ctx.state==='running'){const k=this.want;this.mode=null;this.bgm(k)}},
   mute(v){this.on=!v;if(this.ctx)this.out.gain.value=v?0:.5},
   tone(f,t=0,d=.15,type='sine',v=.2,f2){if(!this.ctx)return;const c=this.ctx,o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.012);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(this.out);o.start(s);o.stop(s+d+.03)},
   noise(t,d,f,v,q=1){if(!this.ctx)return;const c=this.ctx,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain(),n=c.currentTime+t;s.buffer=this.nb;s.loop=true;b.type='lowpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+Math.min(.3,d*.2));g.gain.linearRampToValueAtTime(0,n+d);s.connect(b).connect(g).connect(this.out);s.start(n);s.stop(n+d+.05)},
@@ -195,7 +201,7 @@ const Snd={on:true,ctx:null,
     case'call':this.tone(520,0,.16,'triangle',.18,640);this.tone(640,.18,.26,'triangle',.18,520);break}},
   rumble(d,v=.7){this.noise(0,d,95,v,2);this.noise(0,d,40,v)},
   // 簡単なBGM
-  bgm(k){if(this.mode===k)return;this.mode=k;clearInterval(this.iv);if(!this.ctx||!k)return;const S={calm:{b:.42,m:[523,0,659,0,784,0,659,587,523,0,440,0,494,523,0,0],a:[262,196,220,196],t:'triangle',v:.055},tense:{b:.2,m:[220,0,220,233,0,220,0,208,220,0,220,262,0,247,0,208],a:[110,110,104,98],t:'square',v:.032},walk:{b:.23,m:[294,0,349,0,440,349,0,392,294,0,349,0,466,440,0,392],a:[147,147,117,131],t:'square',v:.032},night:{b:.5,m:[392,0,0,440,0,0,330,0,392,0,0,494,0,440,0,0],a:[196,165,147,165],t:'sine',v:.075},happy:{b:.24,m:[523,659,784,1047,784,659,784,0,587,698,880,1175,880,698,880,0],a:[262,262,294,294],t:'triangle',v:.06}}[k];let i=0;
+  bgm(k){this.want=k;if(this.mode===k&&this.iv)return;this.mode=k;clearInterval(this.iv);this.iv=null;if(!this.ctx||!k||this.ctx.state!=='running')return;const S={calm:{b:.42,m:[523,0,659,0,784,0,659,587,523,0,440,0,494,523,0,0],a:[262,196,220,196],t:'triangle',v:.1},tense:{b:.2,m:[220,0,220,233,0,220,0,208,220,0,220,262,0,247,0,208],a:[110,110,104,98],t:'square',v:.05},walk:{b:.23,m:[294,0,349,0,440,349,0,392,294,0,349,0,466,440,0,392],a:[147,147,117,131],t:'square',v:.05},night:{b:.5,m:[392,0,0,440,0,0,330,0,392,0,0,494,0,440,0,0],a:[196,165,147,165],t:'sine',v:.12},happy:{b:.24,m:[523,659,784,1047,784,659,784,0,587,698,880,1175,880,698,880,0],a:[262,262,294,294],t:'triangle',v:.1}}[k];let i=0;
     const f=()=>{if(document.hidden)return;const n=S.m[i%16];if(n)this.tone(n,0,S.b*1.9,S.t,S.v);if(i%4===0)this.tone(S.a[(i>>2)%4]*(k==='calm'||k==='happy'?1:1),0,S.b*3.4,'sine',S.v*1.5);i++};f();this.iv=setInterval(f,S.b*1000)}
 };
 

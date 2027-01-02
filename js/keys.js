@@ -6,18 +6,18 @@ const KEY_ACTS = [
   ['u', '前へ歩く'], ['d', '後ろへ歩く'], ['l', '左へ歩く'], ['r', '右へ歩く'],
   ['vu', '視点を上へ'], ['vd', '視点を下へ'], ['vl', '視点を左へ'], ['vr', '視点を右へ'],
   ['act', '調べる・拾う・話す'], ['down', 'しゃがむ（身を守る）'], ['up', '立つ'],
-  ['view', '近い・広め'], ['bag', 'リュックから出す'], ['pause', 'ポーズ'],
+  ['view', '視野の広さ'], ['bag', 'リュックから出す'], ['list', '備えリストを見る'], ['pause', 'ポーズ'],
 ];
 const KEY_MOVE = ['u', 'd', 'l', 'r', 'vu', 'vd', 'vl', 'vr'];
 const KEY_DEF_KB = {
   u: ['KeyW'], d: ['KeyS'], l: ['KeyA'], r: ['KeyD'],
   vu: ['ArrowUp'], vd: ['ArrowDown'], vl: ['ArrowLeft'], vr: ['ArrowRight'],
-  act: ['KeyE', 'Space', 'Enter'], down: ['KeyR'], up: ['KeyF'], view: ['KeyV'], bag: ['KeyB'], pause: ['Escape'],
+  act: ['KeyE', 'Space', 'Enter'], down: ['KeyR'], up: ['KeyF'], view: ['KeyV'], bag: ['KeyB'], list: ['KeyC'], pause: ['Escape'],
 };
 // 標準配置: 0=下 1=右 2=左 3=上 4=L 5=R 6=ZL 7=ZR 8=− 9=＋ 10/11=スティック押しこみ 12-15=十字
 const KEY_DEF_PAD = {
   u: 12, d: 13, l: 14, r: 15, vu: -1, vd: -1, vl: 4, vr: 5,
-  act: 1, down: 0, up: 3, view: 2, bag: 8, pause: 9,
+  act: 1, down: 0, up: 3, view: 2, bag: 8, list: 7, pause: 9,
 };
 const PAD_NAMES = {
   ns: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '＋', 'Lスティック押しこみ', 'Rスティック押しこみ', '十字↑', '十字↓', '十字←', '十字→', 'HOME', 'キャプチャー'],
@@ -110,6 +110,7 @@ const Keys = {
       if (down(this.pad.down)) G.crouch?.('down');
       if (down(this.pad.up)) G.crouch?.('up');
       if (down(this.pad.view)) G.viewSwap?.();
+      if (down(this.pad.list)) G.checkList?.();
       if (down(this.pad.bag)) this.bagStart();
     } else if (this.bagMode && (down(this.pad.bag) || down(this.pad.down))) {
       this.bagEnd();
