@@ -58,7 +58,7 @@ const Shelter={
     G.tick=()=>{const t=performance.now()/1000;for(const m of this.marks)if(m.m.visible)m.m.position.y=2.05+Math.sin(t*3+m.o.x)*.06};
     UI.say(G.st.bag.length?'みどりの「！」は、持ってきた物が活やくする所なのだ！ つかれたら、いつでも寝床で休めるのだ。':'リュックは空っぽ…。それでも「！」の所で、できることを探すのだ！','talk',6500)},
   time(){const m=this.clock;return`${m/60|0}:${String(m%60).padStart(2,'0')}`},
-  stat(){const st=G.st;$('stat').innerHTML=`<p class="ck">今 <b>${this.time()}</b></p><p><span>からだ</span><i><u style="width:${st.body}%;background:${st.body<35?'#ff5436':'#1fb8a4'}"></u></i></p><p><span>こころ</span><i><u style="width:${st.mind}%;background:${st.mind<35?'#ff5436':'#ffce1f'}"></u></i></p>`},
+  stat(){const st=G.st;$('stat').innerHTML=`<p class="ck">今 <b>${this.time()}</b></p><p><span>からだ</span><i><u style="width:${st.body}%;background:${st.body<35?'#ff4d4d':'#3fbf8c'}"></u></i></p><p><span>こころ</span><i><u style="width:${st.mind}%;background:${st.mind<35?'#ff4d4d':'#7db4ff'}"></u></i></p>`},
   goal(){const a=this.marks.filter(m=>m.o.on),n=a.filter(m=>this.mine.has(m.e.id)).length;UI.goal(a.length?`持ってきた物の出番：あと${n}\nそのほか：あと${a.length-n}（全部やらなくてもOK）`:'')},
   // 持ち物が活やくする場面を、正面から見せる
   async shine(used,who,lv){const a=Hero.a,w=this.w,s=used.map((i,k)=>{const m=itemSprite(i,.1);w.scene.add(m);return m}),d=a.dir,fx=Math.sin(d),fz=Math.cos(d);let t=0;UI.hud(false);this.marks.forEach(q=>q.vis=q.m.visible&&!(q.m.visible=false));a.pose='cheer';if(lv===2)who.forEach(q=>{if(q.o)q.pose='cheer'});Snd.p(lv===2?'great':'ok');if(lv===2)UI.big('大かつやく！','ok');
