@@ -7,7 +7,7 @@ function kit(w,n,W,D,dr){const ox=n*FL,g=new Geo(),glow=new Geo(),grp=new THREE.
   K.wood=(x0,z0,x1,z1,a='#cf9f6c',b='#c69462')=>{let r=0;for(let z=z0;z<z1-.01;z+=.42,r++){const Z=Math.min(z+.42,z1);let x=x0-(r%2?1.1:0);while(x<x1){const A=Math.max(x,x0),B=Math.min(x+2.2,x1);if(B>A)g.box((A+B)/2,-.1,(z+Z)/2,B-A-.015,.1,Z-z-.015,(r+Math.round(x*3))%3?a:b);x+=2.2}}};
   const side=K.side={n:[new Geo(),new Geo()],w:[new Geo(),new Geo()],s:[new Geo(),new Geo()],e:[new Geo(),new Geo()]};
   K.F=(x,z,a,b,o)=>w.solid(x+ox,z,a,b,o);
-  K.wall=(x0,z0,x1,z1,h=1.05,c=K.wc||WC,q=g)=>{const A=Math.max(.16,Math.abs(x1-x0)+.16),B=Math.max(.16,Math.abs(z1-z0)+.16),x=(x0+x1)/2,z=(z0+z1)/2;q.box(x,0,z,A,h,B,c);q.box(x,h,z,A+.04,.07,B+.04,CAP2);K.F(x,z,A,B)};
+  K.wall=(x0,z0,x1,z1,h=2.45,c=K.wc||WC,q=g)=>{const A=Math.max(.16,Math.abs(x1-x0)+.16),B=Math.max(.16,Math.abs(z1-z0)+.16),x=(x0+x1)/2,z=(z0+z1)/2;q.box(x,0,z,A,h,B,c);q.box(x,h,z,A+.04,.07,B+.04,CAP2);K.F(x,z,A,B)};
   K.outer=()=>{const c=K.wc||WC,k=K.wall;k(0,0,W,0,2.7,c,side.n[0]);k(0,0,0,D,2.7,c,side.w[0]);k(W,0,W,D,2.7,c,side.e[0]);if(dr){k(0,D,dr[0],D,2.7,c,side.s[0]);k(dr[1],D,W,D,2.7,c,side.s[0]);side.s[0].box((dr[0]+dr[1])/2,2.15,D,dr[1]-dr[0],.62,.16,c)}else k(0,D,W,D,2.7,c,side.s[0]);
     g.box(W/2,0,0,W+.1,.14,.2,CAP2).box(0,0,D/2,.2,.14,D+.1,CAP2).box(W,0,D/2,.2,.14,D+.1,CAP2);if(dr)g.box(dr[0]/2,0,D,dr[0]+.1,.14,.2,CAP2).box((dr[1]+W)/2,0,D,W-dr[1],.14,.2,CAP2);else g.box(W/2,0,D,W+.1,.14,.2,CAP2)};
   // 窓 : 面 / 中心 / 幅 / 下の高さ / 高さ
@@ -133,22 +133,20 @@ function buildHouse(st){const apt=st.home==='apt',n=apt?1:st.floors,multi=n>1,w=
   const b2=multi?A:0,b3=n>2?B:b2;
   w.L=apt?{start:[4.25,4.9,Math.PI*.9],table:[4.5,6.7,2.25,3.55],tc:[5.6,2.9],
     act:{cook:[7.25,3.5,7.35,3.5,Math.PI/2,7.25,3.45],bath:[2.2,12.7,1.25,13.8,.6,2.6,12.2],sleep:[2.2,9,1,9.1,Math.PI,2.45,9.55],tv:[2.9,3,2.9,3.6,Math.PI,2.9,2.8],toilet:[6.5,11.05,6.6,11.45,Math.PI,6,11.1]},yaw:{cook:-.5,bath:.5,sleep:.4,tv:.5,toilet:.5,walk:0},pan:[8,3.75],fire:[8,1,3.6],gas:[7.25,2.5],gasV:[7.25,2.4],
-    prep:{fix:[.95,1.1],shoes:[2.15,8.3],map:[4.1,6.9],meet:[4.2,2.6]},shoes:[4.05,13.95],pshoes:[2.4,9.2],door:[4.25,14.5],exit:[4.25,14.55],breaker:[4.55,12.55],meet:[4,11.2,.5,1.2],glass:[[6.9,1.05,1.2,.9],[4.4,.75,1.5,.7],[6.5,5.55,1.3,.6],[1.6,5.2,1.6,.9],[4.05,7.6,.5,1]],
+    prep:{fix:[.95,1.1],shoes:[2.15,8.3],map:[4.1,6.9],meet:[4.2,2.6],bag:[4.3,14.2],memo:[7.5,4.9],store:[7.2,13.3],phone:[5.6,2.9]},shoes:[4.05,13.95],pshoes:[2.4,9.2],door:[4.25,14.5],exit:[4.25,14.55],breaker:[4.55,12.55],meet:[4,11.2,.5,1.2],glass:[[6.9,1.05,1.2,.9],[4.4,.75,1.5,.7],[6.5,5.55,1.3,.6],[1.6,5.2,1.6,.9],[4.05,7.6,.5,1]],
     fam:{partner:[6.4,4.85,.4],child:[6.9,9.3,2.4],elder:[1.1,3,1],baby:[7.85,7.85],dog:[4.5,1.7]},
-    items:[['water',7.6,13.25,.95],['food',7.6,13.9,.95],['toilet',7.6,14.5,.95],['battery',5.6,6.95,.75],['light',3.9,12.85,1],['radio',3.8,.85,.5],['aid',7.55,2.2,.95],['blanket',1.6,9.1,.75],['power',2.1,9.7,.55],['cash',3.2,10.15,.1],['whistle',4.6,13.4,.4],['gloves',5.5,14.4,.6],['mask',1.6,11.3,.85],['bags',7.55,2.9,.95],['rain',3.95,10.8,1],['cards',2.3,3.1,.55],['snack',6.2,2.9,.95],['remote',3.4,3.1,.55],['game',2.4,1.05,.1],['clock',6.6,6.95,.8],['vase',.5,5.5,.1],['manga',5.3,8.1,.1],['pan',7.55,4.05,.95],['dryer',.95,11.3,.8],['dumbbell',7.9,9.9,.05],['pizza',5.3,5,.1],['plant',6.7,.45,.05]],med:[5,2.9,.95],bab:[6.9,8.4,.1],pet:[.6,4.7,.05],
-    hid:{crank:[5.45,13.85,'物置のダンボール',.6],letter:[2.05,8.95,'ベッドの下',.15],oldmap:[4.35,4.1,'ソファのすきま',.5],harm:[8,9.4,'クローゼットのすみ',.4],badge:[4.55,14.2,'げた箱のおく',.8],key:[.95,2.95,'たおれた本だなの下',.1]}}
+    items:[['water',7.6,13.25,.95],['food',7.6,13.9,.95],['toilet',7.6,14.5,.95],['battery',5.6,6.95,.75],['light',3.9,12.85,1],['radio',3.8,.85,.5],['aid',7.55,2.2,.95],['blanket',1.6,9.1,.75],['power',2.1,9.7,.55],['cash',3.2,10.15,.1],['whistle',4.6,13.4,.4],['gloves',5.5,14.4,.6],['mask',1.6,11.3,.85],['bags',7.55,2.9,.95],['rain',3.95,10.8,1],['cards',2.3,3.1,.55],['snack',6.2,2.9,.95],['helmet',4.7,13.6,1.1]],med:[5,2.9,.95],bab:[6.9,8.4,.1],pet:[.6,4.7,.05]}
   :{start:[9.2,5.6,Math.PI*.86],table:[9.9,12.1,3.7,5.1],tc:[11,4.4],
     act:{cook:[16.2,1.35,16.2,1.3,Math.PI,16.2,1.45],bath:[1.7,9.8,1.2,10.75,1.2,2.5,10.4],sleep:[b2+2.75,2.4,b2+1.55,1.95,0,b2+2.9,2.6],tv:[7.6,2.7,7,2.7,Math.PI/2,7.55,2.7],toilet:[5.1,10.45,5.1,11.05,Math.PI,5.1,10.4]},yaw:{cook:.5,bath:2.4,sleep:2.6,tv:2.5,toilet:2.6,walk:0},pan:[16.46,.5],fire:[16.2,1,.55],gas:[16.2,1.4],gasV:[15.5,1.4],
-    prep:{fix:[11.7,1.1],shoes:[b2+3.4,1.75],map:[12.9,.95],meet:[10,3.2]},shoes:[15.6,11.35],pshoes:[b2+3.4,2.2],door:[15.95,11.5],exit:[15.9,11.55],breaker:[14.1,8.75],meet:[14.8,8.6,1.6,.8],glass:[[14.9,3.6,1.9,1.5],[9,6.86,1.8,.5],[3.9,5,1.1,1],[15.95,7.3,.85,.8],...(multi?[[A+3.4,3.5,1.3,1],[A+9.3,5.6,1.2,.8]]:[]),...(n>2?[[B+5.2,1.2,1.4,.9]]:[])],
+    prep:{fix:[11.7,1.1],shoes:[b2+3.4,1.75],map:[12.9,.95],meet:[10,3.2],bag:[16.6,10.6],memo:[16.9,1.5],store:[11.6,10.3],phone:[11,4.4]},shoes:[15.6,11.35],pshoes:[b2+3.4,2.2],door:[15.95,11.5],exit:[15.9,11.55],breaker:[14.1,8.75],meet:[14.8,8.6,1.6,.8],glass:[[14.9,3.6,1.9,1.5],[9,6.86,1.8,.5],[3.9,5,1.1,1],[15.95,7.3,.85,.8],...(multi?[[A+3.4,3.5,1.3,1],[A+9.3,5.6,1.2,.8]]:[]),...(n>2?[[B+5.2,1.2,1.4,.9]]:[])],
     fam:{partner:[12.9,2.2,.4],child:multi?[A+10.4,3.9,2.4]:[8.3,9.6,2.4],elder:multi?[3.9,3.9,-1]:[3.9,3.6,1],baby:multi?[A+2.95,5.15]:[9.75,9.75],dog:[7.9,1.4]},
-    items:[['water',10.95,9.1,.95],['water',13.35,1.35,.1],['food',10.95,9.9,.95],['toilet',10.95,10.7,.95],['light',13.9,10.4,1],['aid',12.75,1.15,.3],['cash',5.5,3.5,.1],['whistle',17.45,9,.3],['gloves',12.8,11.15,1],['mask',13.9,11.2,1],['bags',14.95,.75,.95],['rain',17.4,10.5,.4],['snack',13.5,.75,.95],['remote',6.8,2.2,.55],['vase',6.7,5.4,.1],['pan',14.15,.75,.95],['dryer',.55,8.75,.8],['pizza',16.6,2.1,.1],
-      ...(multi?[['battery',A+9.1,.95,.75],['power',A+2.95,.75,.6],['clock',A+2.75,1.2,.2],['blanket',A+1.05,5.5,.5],['manga',A+8.1,3.2,.1],['game',A+11.2,4.4,.1],['cards',A+9.9,4.4,.1],...(n>2?[['radio',B+3,.95,.8],['dumbbell',B+7.6,3.6,.05],['plant',B+10.3,4.6,.05]]:[['radio',10.35,.7,.55],['dumbbell',A+6.4,5.7,.05],['plant',12.1,5.9,.05]])]
-        :[['battery',7.7,11.3,.75],['radio',10.35,.7,.55],['blanket',1.05,5.5,.5],['power',2.95,.75,.6],['cards',6.8,3.3,.55],['game',8.35,1.05,.1],['clock',2.75,1.2,.2],['manga',6.65,8.6,.1],['dumbbell',4.9,5.4,.05],['plant',12.1,5.9,.05]])],med:[11,4.35,.95],bab:multi?[A+4.2,5.6,.1]:[9.1,10.9,.1],pet:[8.3,5.9,.05],
-    hid:{crank:multi?[8.4,10.1,'階段の下の物入れ',.5]:[12.5,10.75,'物置のダンボール',.6],letter:multi?[1.3,1.15,'仏だんの引き出し',.7]:[2.8,3.1,'ベッドの下',.15],oldmap:n>2?[B+9.6,6.4,'屋根うらの木箱',.5]:n>1?[A+1.1,4.1,'おし入れのおく',.3]:[7.5,4.1,'ソファのすきま',.5],harm:multi?[A+12.1,5.4,'おもちゃ箱のそこ',.6]:[6.9,10.6,'つくえの下',.3],badge:[14.4,11.6,'くつ箱のおく',.6],key:[11.7,2.95,'たおれた本だなの下',.1]}};
+    items:[['water',10.95,9.1,.95],['water',13.35,1.35,.1],['food',10.95,9.9,.95],['toilet',10.95,10.7,.95],['light',13.9,10.4,1],['aid',12.75,1.15,.3],['cash',5.5,3.5,.1],['whistle',17.45,9,.3],['gloves',12.8,11.15,1],['mask',13.9,11.2,1],['bags',14.95,.75,.95],['rain',17.4,10.5,.4],['snack',13.5,.75,.95],['helmet',16.9,11.4,.9],
+      ...(multi?[['battery',A+9.1,.95,.75],['power',A+2.95,.75,.6],['blanket',A+1.05,5.5,.5],['cards',A+9.9,4.4,.1],...(n>2?[['radio',B+3,.95,.8]]:[['radio',10.35,.7,.55]])]
+        :[['battery',7.7,11.3,.75],['radio',10.35,.7,.55],['blanket',1.05,5.5,.5],['power',2.95,.75,.6],['cards',6.8,3.3,.55]])],med:[11,4.35,.95],bab:multi?[A+4.2,5.6,.1]:[9.1,10.9,.1],pet:[8.3,5.9,.05]};
   w.glow={material:{color:{set:c=>w.fl.forEach(K=>K.GM.forEach(m=>m.material.color.set(c)))}}};w.cur=0;w.fl.forEach(K=>K.grp.visible=K.n===0);
   // いまいる階だけを映し、カメラと主人公の間にある物を消す
   w.see=(c,p)=>{const n=Math.min(w.fl.length-1,floorOf(p.x));w.cur=n;w.fl.forEach(K=>K.grp.visible=K.n===n);const K=w.fl[n],V=(k,v)=>K.SM[k].forEach(m=>m.visible=v);V('n',c.z>.05);V('w',c.x-K.ox>.05);V('s',c.z<K.D-.05);V('e',c.x-K.ox<K.W-.05);w.door.visible=n===0&&(c.z<K.D-.05||w.door.rotation.y>1);for(const a of w.actors)a.g.visible=floorOf(a.pos.x)===n;
-    for(const f of[...w.falls,...K.occ]){if(f.down||f.soft||(Hero.climb&&!f.zone)){f.p.visible=true;continue}let hid=false;for(let i=1;i<=14&&!hid;i++){const k=i/14,x=lerp(p.x,c.x,k),z=lerp(p.z,c.z,k),y=lerp(1,c.y,k);hid=y<f.h+.15&&x>f.x-f.W/2-.2&&x<f.x+f.W/2+.2&&z>f.z-f.D/2-.2&&z<f.z+f.D/2+.2}f.p.visible=!hid}};
+    for(const f of[...w.falls,...K.occ])f.p.visible=true};  // 1人称なので、前にある家具を消さない
   // 丈夫なテーブルの天板: 立ったままでは通れない。しゃがむと下にもぐれる
   {const T=w.L.table;w.solid((T[0]+T[1])/2,(T[2]+T[3])/2,T[1]-T[0],T[3]-T[2],{crawl:true})}
   return w}
@@ -156,7 +154,10 @@ function buildHouse(st){const apt=st.home==='apt',n=apt?1:st.floors,multi=n>1,w=
 // ===== 家のシーン =====
 let Hero0=null;
 const House={
-  start(){const st=G.st;st.bag=[];st.hearts=3;st.fl={};st.prep=[];st.order=[];st.done={};st.quakeOK=null;st.fam0=null;const w=this.w=G.world=buildHouse(st);
+  start(){const st=G.st;st.bag=[];st.hearts=3;st.fl={};st.prep=[];st.order=[];st.done={};st.quakeOK=null;st.guardT=null;st.fam0=null;st.checked=new Set();st.plan=null;st.meetPlace=null;st.contact=null;st.foodSwap=null;st.aftOK=st.aftTown=0;CAP=5;
+    // 前のプレイの状態を残さない (T13)
+    this.fire=null;this.ah=0;this.dark=false;this.pan=null;this.jam=0;this.left=new Set();Town.ad=0;
+    const w=this.w=G.world=buildHouse(st);
     const p=new Actor({shirt:'#1fb8a4',pants:'#33506b',hair:'#3a2a22',style:'short'}).set(w.L.start[0],w.L.start[1]);w.addActor(p);Hero0=p;Hero.enter(w,p);Hero.slow=1;G.cine=G.camT=null;p.dir=w.L.start[2];p.g.rotation.y=p.dir;R.pd=0;R.look3(p,w,0,true);
     w.hemi.intensity=.78;w.sun.intensity=.55;
     // 家族
@@ -167,21 +168,52 @@ const House={
     if(st.fam.baby)add('baby','赤ちゃん',new Actor({scale:.46,shirt:'#ffd9e2',pants:'#ffd9e2',hair:'#8a5a3a'}),...Q.baby,{y:.5});
     if(st.fam.dog)add('dog','コロ',new Dog(),...Q.dog);
     this.fam.forEach(f=>{if(f.y){f.a.pos.y=f.y;f.a.pose='lie'}});
-    // アイテム(災害の後だけ拾える)
+    // 持ち出す物 (災害の後、事前に場所を確かめた物だけが出てくる)
     this.items=w.L.items.slice();if(st.fam.elder)this.items.push(['med',...w.L.med]);if(st.fam.baby)this.items.push(['baby',...w.L.bab]);if(st.fam.dog)this.items.push(['pet',...w.L.pet]);
+    this.supply=[...new Set(this.items.map(i=>i[0]))];
     this.stairs();
     this.calm()},
-  // ---- いつもの夜 ----
-  calm(){const w=this.w,st=G.st;G.phase='calm';G.play=true;G.canDrop=false;UI.hud(true);UI.hearts();UI.bag(false);UI.timer(null);Snd.bgm('calm');UI.help('calm');UI.goal('いつもの夜。すきなことをしよう');UI.tasks([]);
+  // 物の場所をたしかめる (NPCに聞く・メモや地図を読む)。T1・T2
+  check(ids,how){const st=G.st,nw=ids.filter(i=>this.supply.includes(i)&&!st.checked.has(i));nw.forEach(i=>st.checked.add(i));if(nw.length){Snd.p('ok');UI.toast(`確認済み：${nw.map(i=>ITEMS[i].n).join('・')}`,'yes');this.ptasks()}else UI.toast(how?`${how}：新しく分かった物はない`:'もう確認済みなのだ');if(nw.includes('food')&&st.foodSwap==null)setTimeout(()=>this.rolling(),900);return nw},
+  // 非常食のローリングストック (T7)
+  async rolling(){const st=G.st;if(G.phase!=='calm'||st.foodSwap!=null)return;if(G.pause||$('panel').className){setTimeout(()=>this.rolling(),500);return}const pl=G.play;const v=await UI.card({kick:'非常食を見てみた',title:'期限が、もうすぐ切れそう。交換しますか？',text:'ふだんから少し多めに買って、古い物から食べ、食べた分を買い足す「ローリングストック」がすすめられています。',opts:[{t:'新しい物と交換する',v:1,cls:'go'},{t:'このままにする',v:0}]});st.foodSwap=!!v;if(v){st.prep.push('food');UI.say('交換したのだ！ 古い方は、ふだんのごはんで食べればいいのだ。','happy')}else UI.say('期限が切れると、いざという時に食べられないかもしれないのだ…。','worry');this.ptasks();G.play=pl||G.phase==='calm'},
+  // ---- いつもの夜 (地震の前の備え) ----
+  calm(){const w=this.w,st=G.st;G.phase='calm';G.play=true;G.canDrop=false;UI.hud(true);UI.hearts();UI.bag(false);UI.timer(null);Snd.bgm('calm');UI.help('calm');UI.goal('地震の前：備えをしよう');
     const act=(x,z,label,verb,id,y)=>w.add({x,z,label,verb,y,kind:'do',pri:.2,far:8,act:()=>this.doing(id)});
-    const L=w.L,ac=L.act,pr=L.prep;act(ac.cook[0],ac.cook[1],'料理','はじめる','cook',1);act(ac.bath[0],ac.bath[1],'お風呂','入る','bath',.8);act(ac.sleep[0],ac.sleep[1],'ベッド','ねる','sleep',.8);act(ac.tv[0],ac.tv[1],'ソファ','テレビを見る','tv',.8);act(ac.toilet[0],ac.toilet[1],'トイレ','入る','toilet',.8);
-    const prep=(x,z,label,verb,id,txt,y=1.5)=>w.add({x,z,label,verb,y,kind:'prep',far:8,dur:.8,act:o=>{o.on=false;st.prep.push(id);Snd.p('ok');UI.say(txt,'happy');if(st.prep.length>=2){w.inter.forEach(q=>{if(q.kind==='prep')q.on=false});UI.say(txt+' 今日の備えは、ここまでなのだ。','happy')}}});
-    prep(...pr.fix,'本だな','ぐらつく。固定する','fix','つっぱり棒で固定したのだ。これで、たおれにくいのだ！',1.9);prep(...pr.shoes,'まくら元','くつを置く','shoes','くつを近くに置いたのだ。ガラスが割れても安心なのだ！',.4);prep(...pr.map,'ハザードマップ','見ておく','map','家のまわりの危ない場所と、にげる場所を見たのだ。道を決めるときに役立つのだ！',1.6);
-    if(this.fam.length)prep(...pr.meet,'家族会議','集まる場所を決める','meet','「地震のあとは玄関に集合」と決めたのだ。すぐ集まれるのだ！',1);
-    const TALK={partner:['水と非常食は、物置のたなにあるよ',st.home==='apt'?'懐中電灯は、玄関の近くにかけてあるよ':'懐中電灯は、玄関のくつ箱の上だったね','電池は…子ども部屋の机の上かな','そういえば、ときどきキラッと光る所があるんだよね'],child:['きょう学校で、ひなん訓練したんだよ！','おかし、台所にあるよね',st.home==='house'&&st.floors>1?'トランプ、2階のぼくの部屋だよ':'トランプ、ソファにおきっぱなしだ','ひみつの物、かくしてあるんだ。光る所をさがしてみて！'],elder:['わしの薬は、テーブルの上にあるからな',st.home==='house'&&st.floors>1?'毛布なら、2階のおし入れじゃ':'毛布なら、寝室じゃ','本だなが、ぐらぐらして危ないのう','あの本だなのうらに、古いかぎを落としたままじゃ'],baby:['ばぶー','すやすや…'],dog:['ワン！','くぅーん（フードはろうかの近くのようだ）']};
-    for(const f of this.fam){let n=0;w.add({x:f.a.pos.x,z:f.a.pos.z,y:f.y?1.1:1.3,r:1.5,far:5,label:f.n,verb:f.id==='dog'?'なでる':'話す',kind:'fam',act:()=>{if(!f.y&&f.id!=='dog')f.a.face(Hero.a.pos.x-f.a.pos.x,Hero.a.pos.z-f.a.pos.z);const L=TALK[f.id];bubble(f.a,L[n++%L.length]);Snd.p('talk')}})}
-    this.secrets(false);this.ct=0;G.tick=dt=>{this.ct+=dt;if(this.ct>26&&!st.fl.h1){st.fl.h1=1;UI.say('災害は、いつ来るかわからないのだ。おふろの時かもしれないのだ。')}if(this.ct>70&&G.play&&!Hero.busy){this.doing('walk')}};
-    setTimeout(()=>G.phase==='calm'&&UI.say(`${nm()}、こんばんは！ 家の中を歩いて、すきなことをえらぶのだ。備えができる場所もあるのだ！`,'happy',6500),700)},
+    const L=w.L,ac=L.act,pr=L.prep,solo=this.solo=!st.fam.partner&&!st.fam.child&&!st.fam.elder;act(ac.cook[0],ac.cook[1],'料理','はじめる','cook',1);act(ac.bath[0],ac.bath[1],'お風呂','入る','bath',.8);act(ac.sleep[0],ac.sleep[1],'ベッド','ねる','sleep',.8);act(ac.tv[0],ac.tv[1],'ソファ','テレビを見る','tv',.8);act(ac.toilet[0],ac.toilet[1],'トイレ','入る','toilet',.8);
+    // 備え : いくつでもできる (前は2つまでで、ほかの備えが画面から消えていた。T15・T17)
+    const prep=(x,z,label,verb,id,fn,y=1.5)=>w.add({x,z,label,verb,y,kind:'prep',far:8,dur:.8,when:()=>!st.prep.includes(id),act:async o=>{const r=await fn(o);if(r===false)return;if(!st.prep.includes(id))st.prep.push(id);Snd.p('ok');this.ptasks()}});
+    prep(...pr.fix,'本だな','つっぱり棒で固定する','fix',()=>{this.rods();UI.say('つっぱり棒で天井とのすきまをうめたのだ。これで、たおれにくいのだ！','happy')},1.9);
+    prep(...pr.shoes,'まくら元','くつとライトを置く','shoes',()=>UI.say('くつを近くに置いたのだ。ガラスが割れても安心なのだ！','happy'),.4);
+    prep(...pr.map,'ハザードマップ','避難場所と道を確かめる','map',()=>this.hazardMap(),1.6);
+    prep(...pr.bag,'空の避難袋','玄関に用意する','bag',()=>UI.say('玄関に避難袋を用意したのだ。地震のあと、持ち出せる数が増えるのだ（5個→7個）。本当は、中身も入れておくとよいのだ！','happy',6000),.9);
+    if(!solo)prep(...pr.meet,'家族会議','集合場所を決める','meet',()=>this.meeting(),1);
+    else prep(...pr.meet,'スマホ','家族との連絡方法を決める','contact',()=>this.contact(),1);
+    // 場所を確かめる方法 : メモ・収納マップ・スマホ（だれでも）＋家族がいれば家族に聞く
+    const memo=(x,z,label,verb,ids,txt,y=1.3)=>w.add({x,z,label,verb,y,kind:'prep',far:6,dur:.6,act:()=>{this.check(ids,label);UI.say(txt,'happy',4200)}});
+    {memo(...pr.memo,solo?'冷蔵庫のチェックリスト':'冷蔵庫の備えメモ','読む',['water','food','toilet','battery','power','mask'],'チェックリストで、水・非常食・トイレ・電池などの置き場所を確かめたのだ！',1.5);memo(...pr.store,'物置の収納マップ','読む',['light','helmet','gloves','bags','rain','whistle','aid'],'物置の収納マップで、懐中電灯やヘルメットの場所が分かったのだ！',1.5);memo(...pr.phone,'スマホのメモ','見る',['radio','blanket','cash','cards','snack','med','pet','baby'],'スマホに保存しておいた「置き場所メモ」を見たのだ！',1)}
+    const TALK={partner:[['水と非常食と簡易トイレは、物置のたなにあるよ',['water','food','toilet']],[st.home==='apt'?'懐中電灯は、玄関の近くにかけてあるよ':'懐中電灯は、玄関のくつ箱の上だよ',['light']],['救急セットは台所のたなにしまったよ',['aid']],...(st.fam.baby?[['ミルクとおむつは、赤ちゃんのベッドのそばだよ',['baby']]]:[])],child:[['ヘルメットと軍手は、玄関に置いてあるよ。訓練で習った！',['helmet','gloves']],['おかし、台所にあるよね',['snack']],[st.home==='house'&&st.floors>1?'トランプ、2階のぼくの部屋だよ':'トランプ、ソファの近くだよ',['cards']],['ホイッスル、玄関のわきにかけてあるよ',['whistle']]],elder:[['わしの薬とお薬手帳は、テーブルの上じゃ',['med']],[st.home==='house'&&st.floors>1?'毛布なら、2階のおし入れじゃ':'毛布なら、寝室じゃ',['blanket']],['ラジオは、たなの上に置いてあるぞ',['radio']],['現金と小銭は、引き出しにしまってある',['cash']]],baby:[['ばぶー',[]],['すやすや…',[]]],dog:[['くぅーん（フードは、ろうかの近くのようだ）',['pet']],['ワン！',[]]]};
+    for(const f of this.fam){let n=0;w.add({x:f.a.pos.x,z:f.a.pos.z,y:f.y?1.1:1.3,r:1.5,far:5,label:f.n,verb:f.id==='dog'?'なでる':'物の場所を聞く',kind:'fam',act:()=>{if(!f.y&&f.id!=='dog')f.a.face(Hero.a.pos.x-f.a.pos.x,Hero.a.pos.z-f.a.pos.z);const L=TALK[f.id],q=L[n++%L.length];bubble(f.a,q[0]);Snd.p('talk');if(q[1].length)this.check(q[1],f.n);else if(n>=L.length&&f.id!=='dog'&&f.id!=='baby')UI.toast(`${f.n}は、ほかの物の場所は知らないようだ`)}})}
+    this.ptasks();this.ct=0;G.tick=dt=>{this.ct+=dt;if(this.ct>150&&G.play&&!Hero.busy&&!st.fl.h1){st.fl.h1=1;UI.say('災害は、いつ来るかわからないのだ。備えができたら、すきなことをえらぶのだ。','talk')}if(this.ct>240&&G.play&&!Hero.busy){this.doing('walk')}};
+    setTimeout(()=>G.phase==='calm'&&this.intro(),500)},
+  // はじめに : 何のために確かめ、備えるのか (T3)
+  async intro(){const st=G.st;G.play=false;if(!G.howDone){G.howDone=1;await G.how();G.play=false}await UI.card({kick:`${MAP.name}・地震の前`,title:'備えの時間',text:'地震は、いつ来るか分かりません。大きなゆれのあとは、暗くて、あわてていて、物をゆっくりさがす時間はありません。',html:`<ul class="pl"><li><b>物の場所を確かめる</b>${this.solo?'チェックリスト・収納マップ・スマホのメモを見る':'家族に「〇〇はどこ？」と聞く・メモ・収納マップ・スマホのメモを見る'}。確かめた物だけ、地震のあとに見つけられます。</li><li><b>備える</b>本だなの固定・まくら元のくつ・ハザードマップ・${this.solo?'連絡方法':'家族会議'}・非常食の交換・避難袋</li><li><b>なぜ？</b>いざという時に、自分を守り、家族やまわりの人を助けられるからです。</li></ul><p class="tx">備えがすんだら、料理やお風呂など、すきなことをえらびましょう。そのあと地震が起きます。</p>`,opts:[{t:'備えを始める',v:1,cls:'go'}]});G.play=G.phase==='calm';UI.say(`${nm()}、まず物の場所を確かめるのだ！ 左上のリストで、何ができたか分かるのだ。${Keys.k1('list')}キーで「備えリスト」も見られるのだ。`,'happy',6500)},
+  ptasks(){const st=G.st,P=k=>st.prep.includes(k),n=st.checked?.size||0,N=this.supply.length;if(G.phase!=='calm')return;UI.tasks([{t:`物の場所を確かめる（${n}/${N}）`,done:n>=N},{t:'本だなを固定する',done:P('fix')},{t:'まくら元にくつを置く',done:P('shoes')},{t:'ハザードマップで避難場所を決める',done:P('map')},this.solo?{t:'家族との連絡方法を決める',done:P('contact')}:{t:'家族会議で集合場所を決める',done:P('meet')},{t:'非常食の期限を確かめる',done:st.foodSwap!=null},{t:'避難袋を用意する',done:P('bag')},{t:'終わったら、すきなことをえらぶ',now:1}])},
+  // 本だなに、つっぱり棒 (T12 : 前は固定しても何も表示されなかった)
+  rods(){const f=this.w.shelf;if(!f||f.rod)return;const g=new Geo(),B=f.D,h=f.h,top=2.66;for(const s of[-1,1])g.box(s*f.W*.36,h,-B/2,.16,.04,.3,'#c4ccd2').cyl(s*f.W*.36,h+.04,-B/2,.045,top-h-.08,'#e9edf0').box(s*f.W*.36,top-.04,-B/2,.18,.04,.32,'#c4ccd2');g.box(0,top,-B/2,f.W+.3,.06,B+.2,'#efe9dc');const m=g.mesh();f.p.add(m);f.rod=m},
+  // ハザードマップで避難場所と道を決める (T8)
+  async hazardMap(){const st=G.st,v=MAP.v;G.play=false;const S=Object.entries(SHELTER);const c=document.createElement('canvas');c.width=320;c.height=254;MapS.thumb(c);
+    let k=await UI.card({wide:1,kick:`${MAP.name}のハザードマップ`,title:'地震のとき、どこへ避難する？',html:`<div class="hz"><img alt="ハザードマップの模式図" src="${c.toDataURL()}"><div><p>${esc(MAP.feat)}</p><ul>${MAP.risk.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><p class="srcs">出典：<a href="${SRC.tsunami[1]}" target="_blank" rel="noopener">${SRC.tsunami[0]}</a>・<a href="${SRC.elev[1]}" target="_blank" rel="noopener">${SRC.elev[0]}</a></p></div></div>`,col:1,opts:S.map(([k,s])=>({t:s.name,s:`${Object.entries(s.marks).map(([a,o])=>a+(o?'○':'×')).join(' ')}${s.el!=null?`　標高${s.el}m・海岸から${s.km}km`:''}`,v:k}))});
+    if(!okGoal(v,k)){Snd.p('bad');await UI.card({cls:'over',title:`${SHELTER[k].name}は、えらばない方がいい`,text:`${esc(v.wrong[k]||SHELTER[k].how)}。マークの「×」は、その災害では使えないという意味です。`,opts:[{t:'もう一度えらぶ',v:1,cls:'go'}]});return this.hazardMap()}
+    const path=shortest(v,HOME,SHELTER[k].node,false);st.plan={goal:k,path};Snd.p('great');UI.say(`${SHELTER[k].name}に決めたのだ！ ${SHELTER[k].how}。${MAP.lesson}`,'happy',6500);G.play=true},
+  // 家族会議 : 家の中の集合と、はなれていた時の集合場所 (T8)
+  async meeting(){const st=G.st,v=MAP.v;G.play=false;const ok=v.ok.map(k=>({t:SHELTER[k].name,s:'避難場所で会う',v:k}));const r=await UI.card({kick:'家族会議',title:'家族がはなれていた時、どこで会う？',text:'地震のあと、家の中にいる人は玄関に集まることにしました。では、外出していたり、はなればなれになったときは？',col:1,opts:[...ok,{t:'家の前',s:'いつもの場所',v:'home'},{t:'決めなくていい',s:'電話すればいい',v:'none'}]});
+    if(r==='home'||r==='none'){Snd.p('bad');await UI.card({title:r==='home'?'家にもどるのは危ない':'電話はつながりにくい',text:r==='home'?(v.id==='tsunami'?'この家は津波の避難対象地域です。津波警報が出ている間は、家にもどってはいけません（気象庁）。':'家のすぐ前はがけ崩れの警戒区域です。がけの近くで待つのは危険です。'):'大きな災害のあとは、電話がつながりにくくなります。会う場所を、先に決めておきましょう。',opts:[{t:'もう一度えらぶ',v:1,cls:'go'}]});return this.meeting()}
+    st.meetPlace=r;Snd.p('great');UI.say(`「家の中なら玄関、はなれていたら${SHELTER[r].name}」と決めたのだ！ 家族みんなに伝わったのだ。`,'happy',5200);G.play=true},
+  // ひとり暮らし : 家族との連絡方法 (T8)
+  async contact(){const st=G.st;G.play=false;const r=await UI.card({kick:'スマホ',title:'はなれて暮らす家族に、どうやって無事を伝える？',col:1,opts:[{t:'災害用伝言ダイヤル（171）や、災害用伝言板で伝える',v:'171'},{t:'電話がつながるまで、何度もかける',v:'call'},{t:'家族から連絡が来るのを待つ',v:'wait'}]});
+    if(r!=='171'){Snd.p('bad');await UI.card({title:'それだと、伝わらないかも',text:'大きな災害のあとは電話がつながりにくくなります。災害用伝言ダイヤル（171）や災害用伝言板など、伝え方を家族と決めておきましょう。',opts:[{t:'もう一度えらぶ',v:1,cls:'go'}]});return this.contact()}
+    st.contact=r;Snd.p('great');UI.say('「171か伝言板に書く」と、家族に伝えておいたのだ！ ふだんから練習しておくといいのだ。','happy',5200);G.play=true},
   async doing(id){const w=this.w,a=Hero.a,st=G.st;if(G.phase!=='calm')return;G.phase='doing';st.doing=id;w.inter.forEach(o=>o.on=false);Hero.stop();UI.act(null);G.play=false;UI.hush();
     const C=w.L.act[id],P=id==='walk'?[a.pos.x,a.pos.z,'stand',a.dir,'さて、つぎは何をしよう']:[C[2],C[3],{cook:'cook',bath:'floor',sleep:'lie',tv:'sit',toilet:'sit'}[id],C[4],{cook:'トントントン。今日の夕ごはんは、なにかな',bath:'あったかい。1日のつかれがとれていく',sleep:'おやすみなさい',tv:'今日のニュース、なにかあったかな',toilet:'ふう…'}[id]];
     if(id!=='walk'){a.set(P[0],P[1],id==='sleep'?.45:id==='bath'?.25:id==='tv'?.12:id==='toilet'?.05:0);a.dir=P[3];a.g.rotation.y=P[3]}a.pose=P[2];this.pan=null;
@@ -189,29 +221,34 @@ const House={
     if(id==='sleep'){w.hemi.intensity=.4;w.sun.intensity=.2;w.scene.background.set('#101b29')}
     UI.goal(P[4]);R.pd=0;if(id!=='walk'){R.yaw=a.dir+w.L.yaw[id]}await wait(id==='walk'?300:rand(1900,3600));if(G.phase!=='doing')return;this.quake()},
   // ---- 地震 ----
-  quake(){const w=this.w,a=Hero.a,st=G.st,id=st.doing;G.phase='quake';UI.help('guard');Snd.bgm(null);UI.goal('地震が来る！ 身を守れ！');UI.big('緊急地震速報','alert');Snd.p('warn');setTimeout(()=>Snd.p('warn'),1100);a.pose='stand';
+  quake(){const w=this.w,a=Hero.a,st=G.st,id=st.doing;G.phase='quake';UI.help('guard');Snd.bgm(null);UI.tasks([]);UI.goal('揺れを感じたら、すぐに身を守ってください');UI.big('緊急地震速報','alert');Snd.p('warn');setTimeout(()=>Snd.p('warn'),1100);a.pose='stand';
     if(id!=='walk')a.set(w.L.act[id][5],w.L.act[id][6]);a.pos.y=0;
-    G.play=true;G.protect=()=>{if(a.pose==='crouch')a.pose='stand';else{Hero.stop();a.pose='crouch';st.guard=st.guard||this.qt}};st.guard=0;this.qt=0;this.hit=false;Hero.stop();for(const f of this.fam)if(!f.y){f.a.pose=f.id==='dog'?'stand':'crouch';}const sh=this.fam.find(f=>f.id==='child')||this.fam[0];if(sh)bubble(sh.a,{dog:'ワンワン！',baby:'おぎゃあ！'}[sh.id]||'わっ、地震だ！');
+    G.play=true;G.protect=()=>{if(a.pose==='crouch')a.pose='stand';else{Hero.stop();a.pose='crouch';st.guard=st.guard||this.qt;if(st.guardT==null)st.guardT=this.qt}};st.guard=0;st.guardT=null;this.qt=0;this.hit=false;Hero.stop();for(const f of this.fam)if(!f.y){f.a.pose=f.id==='dog'?'stand':'crouch';}const sh=this.fam.find(f=>f.id==='child')||this.fam[0];if(sh)bubble(sh.a,{dog:'ワンワン！',baby:'おぎゃあ！'}[sh.id]||'わっ、地震だ！');
     UI.say({cook:'火はあと！ まず自分の身を守るのだ！',bath:'あわてて外に出ないで、頭を守るのだ！',sleep:'家具からはなれて、頭を守るのだ！',tv:'たおれる物からはなれるのだ！',toilet:'ここは比かく的安全。頭を守るのだ！',walk:'たおれそうな物から、はなれるのだ！'}[id],'shock',4200);
-    const BIG=st.diff==='easy'?5.6:4.6,END=BIG+5.2;UI.timer(BIG,'大ゆれまで');let boomed=false;
-    G.tick=dt=>{this.qt+=dt;const t=this.qt;if(t<BIG){R.shake=.03+t/BIG*.07;UI.timer(BIG-t,'大ゆれまで');for(const f of w.falls)if(!(f===w.shelf&&st.prep.includes('fix'))){f.zm.material.opacity=.2+.2*Math.sin(t*9);f.p.rotation.z=Math.sin(t*23+f.x)*.012*t/BIG}}
-      else{if(!boomed){boomed=true;UI.timer(null);Snd.rumble(5.2,.9);Snd.p('crash');this.judge()}const k=(t-BIG);if(k<4&&Math.random()<.8)for(let i=0;i<3;i++)w.dust.add(w.cur*FL+rand(w.fl[w.cur].W),2.5,rand(w.fl[w.cur].D),rand(-.2,.2),0,rand(-.2,.2),1.3);R.shake=k<3.6?.4:.4*Math.max(0,1-(k-3.6)/1.6);
+    // 緊急地震速報から強いゆれまでは「数秒から数十秒」(気象庁)。時間の長さではなく、すぐ身を守れたかを見る (T9)
+    const BIG=st.diff==='easy'?5.6:4.6,END=BIG+5.2;this.el(0);let boomed=false;
+    G.tick=dt=>{this.qt+=dt;const t=this.qt;if(t<BIG){R.shake=.03+t/BIG*.07;this.el(t);for(const f of w.falls)if(!(f===w.shelf&&st.prep.includes('fix'))){f.zm.material.opacity=.2+.2*Math.sin(t*9);f.p.rotation.z=Math.sin(t*23+f.x)*.012*t/BIG}}
+      else{if(!boomed){boomed=true;this.el(null);Snd.rumble(5.2,.9);Snd.p('crash');this.judge()}const k=(t-BIG);if(k<4&&Math.random()<.8)for(let i=0;i<3;i++)w.dust.add(w.cur*FL+rand(w.fl[w.cur].W),2.5,rand(w.fl[w.cur].D),rand(-.2,.2),0,rand(-.2,.2),1.3);R.shake=k<3.6?.4:.4*Math.max(0,1-(k-3.6)/1.6);
         for(const f of w.falls){if(f===w.shelf&&st.prep.includes('fix')){f.p.rotation.x=Math.sin(t*20)*.015;continue}f.zm.material.opacity=Math.max(0,.4-k*.5);const q=clamp((k-.25-((f.x*7)%5)*.12)/.55,0,1),e=q*q,A=(f.soft?1.45:f.dir==='z'?1.36:1.36)*e;f.p.rotation.set(f.dir==='z'?A:0,0,f.dir==='-x'?A:0);if(q>=1&&!f.down){f.down=true;Snd.p('crash');for(let i=0;i<4;i++)w.dust.burst(rand(f.zone.x0,f.zone.x1),.15,rand(f.zone.z0,f.zone.z1),9,1);f.s.on=false;if(f.soft){w.solid(f.x,f.z,f.W,f.D)}else{const z=f.zone;w.solid((z.x0+z.x1)/2,(z.z0+z.z1)/2,z.x1-z.x0,z.z1-z.z0,{fall:true})}w.grid=null;this.unstick()}}
         if(k>.5&&!this.dark){this.dark=true;w.hemi.intensity=.3;w.hemi.color.set('#9fb7e0');w.sun.intensity=.14;w.sun.color.set('#9db8ff');w.scene.background.set('#0d1722');w.glow.material.color.set('#4a5a80');w.lamp.intensity=1.15;w.lamp.distance=6.5}
         if(t>END){R.shake=0;G.protect=null;this.after()}}}},
   unstick(){const a=Hero.a,w=this.w;for(const q of[a,...this.fam.filter(f=>!f.y).map(f=>f.a)]){w.crawling=q===a&&a.pose==='crouch';const hit=w.hit(q.pos.x,q.pos.z,w.rad);w.crawling=false;if(hit){w.makeGrid();const c=w.cell,n=w.near(Math.floor(q.pos.x/c),Math.floor(q.pos.z/c));if(n)q.set((n[0]+.5)*c,(n[1]+.5)*c)}}},
   judge(){const w=this.w,p=Hero.a.pos,st=G.st,guard=Hero.a.pose==='crouch',T4=w.L.table,table=p.x>T4[0]&&p.x<T4[1]&&p.z>T4[2]&&p.z<T4[3],bad=w.falls.find(f=>!(f===w.shelf&&st.prep.includes('fix'))&&p.x>f.zone.x0-.2&&p.x<f.zone.x1+.2&&p.z>f.zone.z0-.2&&p.z<f.zone.z1+.2);
     if(bad&&!table){st.quakeOK='hit';setTimeout(()=>hurt(`${bad.name}がたおれてきたのだ！ 家具からはなれるのだ。家具の固定も大事なのだ！`),350)}
-    else if(!guard){st.quakeOK='stand';setTimeout(()=>hurt('立ったままだと、ころんだり物が当たったりするのだ。低くなって頭を守るのだ！'),350)}
-    else{st.quakeOK=table?'table':'safe';setTimeout(()=>{Snd.p('ok');UI.say(table?'テーブルの下、かんぺきなのだ！ 足をつかんで、ゆれがおさまるまで待つのだ。':'その調子なのだ！ 低くなって、頭を守って、動かないのだ。','happy',4200)},500)}},
+    else if(!guard){st.quakeOK='stand';setTimeout(()=>hurt('立ったままだと、ころんだり物が当たったりするのだ。ゆれを感じたら、すぐ低くなって頭を守るのだ！'),350)}
+    else{st.quakeOK=table?'table':'safe';const late=st.guardT!=null&&st.guardT>2.5;st.quakeLate=late;setTimeout(()=>{Snd.p('ok');UI.say(late?`身を守れたけれど、${st.guardT.toFixed(1)}秒かかったのだ。緊急地震速報から強いゆれまでは、数秒しかないこともあるのだ。聞いたら、すぐ低くなるのだ！`:table?'テーブルの下、かんぺきなのだ！ 頭を守って、ゆれがおさまるまで動かないのだ。':'その調子なのだ！ 低くなって、頭を守って、動かないのだ。',late?'talk':'happy',late?6200:4200)},500)}},
+  // ゆれ始めからの時間 (経過時間)
+  el(t){const e=$('timer');if(t==null){e.hidden=true;return}e.hidden=false;e.className=t>2.5?'mid':'';$('tl').textContent='ゆれ始めから';$('tn').textContent=t.toFixed(1)+'秒'},
   // ---- ゆれがおさまった後 ----
-  after(){const w=this.w,st=G.st,a=Hero.a;G.phase='scramble';if(a.pose==='crouch')a.pose='stand';UI.big('ゆれがおさまった');Snd.bgm('tense');G.canDrop=true;UI.bag();UI.help('pack');a.bag.visible=true;st.shoes=st.prep.includes('shoes')&&st.doing==='sleep';
+  after(){const w=this.w,st=G.st,a=Hero.a;G.phase='scramble';if(a.pose==='crouch')a.pose='stand';CAP=st.prep.includes('bag')?7:5;const tsu=MAP.v.id==='tsunami';UI.big(tsu?'津波のおそれ！ すぐ高い所へ':'ゆれがおさまった',tsu?'alert':'');this.alert(tsu);Snd.bgm('tense');G.canDrop=true;UI.bag();UI.help('pack');a.bag.visible=true;st.shoes=st.prep.includes('shoes')&&st.doing==='sleep';
     // 割れたガラス
     const gl=(x,z,W,D)=>{const g=new Geo();for(let i=0;i<W*D*7;i++)g.add('box',x+rand(-W/2,W/2),.03,z+rand(-D/2,D/2),rand(.06,.2),.02,rand(.06,.2),['#cfeaf5','#9fd0e4','#fff'][i%3],rand(6),0,rand(-.4,.4));w.scene.add(g.mesh());const zn={x0:x-W/2-.06,x1:x+W/2+.06,z0:z-D/2-.06,z1:z+D/2+.06};this.glass.push(zn);const red=new THREE.Mesh(new THREE.PlaneGeometry(W+.12,D+.12),new THREE.MeshBasicMaterial({color:'#ff6a4d',transparent:true,opacity:.2,depthWrite:false}));red.rotation.x=-Math.PI/2;red.position.set(x,.016,z);w.scene.add(red);zn.red=red;
       // くつがなくても、雑誌をしけば通れる
       w.add({x,z,y:.35,r:Math.max(W,D)/2+1,far:3,pri:-.15,label:'われたガラス',verb:'雑誌をしいて道をつくる',kind:'task',dur:.9,when:()=>!st.shoes&&this.glass.includes(zn),act:o=>{o.on=false;this.glass.splice(this.glass.indexOf(zn),1);red.visible=false;const m=new Geo(),cs=['#e8c14a','#7fb8d8','#e58b6b','#cfe3c0'];for(let a=x-W/2+.15,i=0;a<=x+W/2+.05;a+=.42)for(let b=z-D/2+.15;b<=z+D/2+.05;b+=.5,i++)m.add('box',a,.05,b,.44,.02,.54,cs[i%4],rand(-.3,.3));w.scene.add(m.mesh());Snd.p('ok');st.fl.mag=1;UI.say('雑誌やタオルをしけば、ガラスの上も歩けるのだ。いいアイデアなのだ！','happy')}})};
     this.glass=[];w.L.glass.forEach(q=>gl(...q));w.avoid=this.glass;
-    for(const[id,x,z,y]of this.items)w.addItem(id,x,z,y);this.secrets(true);w.stairs.forEach(q=>q.I.forEach(o=>o.on=true));
+    // 事前に場所を確かめた物だけ置く。確かめていない物は、画面にも出さない (T2・T4)
+    for(const[id,x,z,y]of this.items){if(!st.checked.has(id))continue;const o=w.addItem(id,x,z,y),m=markSprite('！','#ffce1f','#17323b');m.scale.set(.42,.42,1);m.position.set(x,y+.95,z);w.scene.add(m);o.mk=m}
+    const un=this.supply.filter(i=>!st.checked.has(i));if(un.length)setTimeout(()=>UI.toast(`未確認の物が${un.length}こ：どこにあるか分からない`,'no'),2600);w.stairs.forEach(q=>q.I.forEach(o=>o.on=true));
     // するべきこと
     const T=st.done={};const once=(k,o)=>w.add({...o,kind:'task',pri:.45,dur:o.dur||.7,act:q=>{q.on=false;T[k]=1;st.order.push(k);Snd.p('ok');o.fn?.();this.tasks()}});
     if(st.doing==='cook'){this.fire=new Fire(...w.L.fire,.62);w.scene.add(this.fire.g);w.fires.push(this.fire);this.ft=0;Snd.p('fire');
@@ -222,11 +259,11 @@ const House={
     this.doorI=once('door',{x:w.L.door[0],z:w.L.door[1],y:1.7,label:'玄関のドア',verb:'開けて出口をつくる',dur:.8,fn:()=>{this.openDoor();UI.say('ドアがゆがむと、開かなくなるのだ。先に出口をつくれて、えらいのだ！','happy')}});
     once('breaker',{x:w.L.breaker[0],z:w.L.breaker[1],y:1.6,label:'ブレーカー',verb:'切る',fn:()=>UI.say('電気がもどった時の火事をふせげるのだ。家を出る前に切るのだ！','happy')});
     w.add({x:w.L.exit[0],z:w.L.exit[1],y:1.7,label:'外へ',verb:'ひなんする',kind:'exit',pri:-.25,when:()=>T.door&&this.jam!==1,act:()=>this.leave()});
-    this.left=new Set();for(const f of this.fam){f.a.pose='stand';if(st.prep.includes('meet')&&!f.y){f.a.set(w.L.meet[0]+Math.random()*w.L.meet[2],w.L.meet[1]+Math.random()*w.L.meet[3]);f.follow=true;if(!st.order.includes('fam'))st.order.push('fam');continue}f.a.pose=f.y?'lie':f.id==='dog'?'stand':'crouch';this.left.add(f.id);f.o=w.add({x:f.a.pos.x,z:f.a.pos.z,y:f.y?1.1:1.3,r:1.6,label:f.n,verb:f.y?'だっこする':'声をかける',kind:'fam',pri:.35,act:o=>{o.on=false;f.follow=true;f.a.pose='stand';f.a.pos.y=0;this.left.delete(f.id);st.order.push('fam');Snd.p('call');bubble(f.a,{partner:'うん、いっしょに行こう！',child:'こわかった…！',elder:'おお、助かったよ',baby:'おぎゃあ！',dog:'ワン！'}[f.id]);if(!this.left.size)UI.say('家族みんなそろったのだ！','happy',2600);this.tasks();if(f.id==='baby'){f.held=true}}})}
+    this.left=new Set();for(const f of this.fam){f.a.pose='stand';if(st.prep.includes('meet')){f.a.set(w.L.meet[0]+Math.random()*w.L.meet[2],w.L.meet[1]+Math.random()*w.L.meet[3]);f.a.pos.y=0;f.follow=true;if(f.y){f.held=true;f.a.pose='stand'}if(!st.order.includes('fam'))st.order.push('fam');continue}f.a.pose=f.y?'lie':f.id==='dog'?'stand':'crouch';this.left.add(f.id);f.o=w.add({x:f.a.pos.x,z:f.a.pos.z,y:f.y?1.1:1.3,r:1.6,label:f.n,verb:f.y?'だっこする':'声をかける',kind:'fam',pri:.35,act:o=>{o.on=false;f.follow=true;f.a.pose='stand';f.a.pos.y=0;this.left.delete(f.id);st.order.push('fam');Snd.p('call');bubble(f.a,{partner:'うん、いっしょに行こう！',child:'こわかった…！',elder:'おお、助かったよ',baby:'おぎゃあ！',dog:'ワン！'}[f.id]);if(!this.left.size)UI.say('家族みんなそろったのだ！','happy',2600);this.tasks();if(f.id==='baby'){f.held=true}}})}
     if(st.fam.partner||st.fam.child)0;
-    const base={easy:150,normal:105,hard:80}[st.diff]+(w.fl.length-1)*(st.diff==='hard'?12:18);Clock.set(base,VARIANTS[st.vi].id==='tsunami'?'津波がせまっている':'ひなんのリミット',()=>G.over('家の中で時間切れ。にげおくれてしまった。',VARIANTS[st.vi].id==='tsunami'?'海の近くで強くゆれたら、荷物より先ににげるのだ。だから、ふだんから袋にまとめておくのだ！':'全部は持っていけないのだ。大事な物は、ふだんから1つの袋にまとめておくのだ！'));
-    this.aft=base*.5;this.aftDone=0;this.jam=0;this.gt=0;this.tasks();UI.say(st.doing==='cook'?'火がついたままなのだ！ 落ち着いて、まず火を消すのだ！':w.cur>0?`ここは${w.cur+1}階なのだ。赤いガラスをよけて、階段で1階へおりるのだ。玄関にくつがあるのだ！`:st.shoes?'停電したのだ。火の元と出口を確かめるのだ！':'赤い所は、われたガラスなのだ。よけて歩くか、雑誌をしいて通るのだ。玄関にくつがあるのだ！',st.doing==='cook'?'shock':'worry',5200);
-    G.onTake=id=>{st.order.push('item');if(this.fire&&!st.fl.f1){st.fl.f1=1;UI.say('荷物より、火を消すのが先なのだ！','shock')}else if(!T.door&&!st.fl.d1&&st.bag.length>=2){st.fl.d1=1;UI.say('荷物の前に、出口を開けておくのだ。閉じこめられたら大変なのだ！')}else if(ITEMS[id].k==='ng'&&!st.fl['n'+id]){st.fl['n'+id]=1;UI.say({remote:'え、リモコン…？ それは何に使うのだ？',game:'電気がないと、すぐ動かなくなるのだ。本当にいるのだ？',clock:'みんなが寝ている所で鳴ったら…こまるのだ！',vase:'大切なのはわかるのだ。でも、重くて割れやすいのだ。',manga:'重いのだ！ 5個しか持てないのに、それでいいのだ？',pan:'フライパンは重いのだ。よく考えるのだ。',dryer:'停電中は動かないのだ…。',dumbbell:'なんでなのだ!?',pizza:'冷とうピザは、すぐとけるのだ…。',plant:'サボテン…気持ちはわかるのだ。'}[id],'worry')}else if(id==='light'&&!has('battery')&&!st.fl.lb){st.fl.lb=1;UI.say('懐中電灯は、電池がないとつかないのだ。電池も探すのだ！')}
+    const base=Math.round(MAP.time.house*{easy:1.4,normal:1,hard:.8}[st.diff])+(w.fl.length-1)*(st.diff==='hard'?12:18);Clock.set(base,tsu?'津波がせまっている':'余震が続いている',()=>G.over('家の中で時間切れ。にげおくれてしまった。',VARIANTS[st.vi].id==='tsunami'?'海の近くで強くゆれたら、荷物より先ににげるのだ。だから、ふだんから袋にまとめておくのだ！':'全部は持っていけないのだ。大事な物は、ふだんから1つの袋にまとめておくのだ！'));
+    this.aft=base*.6;this.aftDone=0;this.jam=0;this.gt=0;this.tasks();UI.say(tsu?'ゆれがおさまったのだ。津波のおそれがあるのだ！ 情報を集めるより、すぐ高い所へにげるのだ。くつをはいて、出口へ！ 持ち出しは、黄色い「！」の物だけでいいのだ。':st.doing==='cook'?'ゆれがおさまったのだ。火がついたままなのだ！ 小さい火なら、落ち着いて消すのだ。':w.cur>0?`ここは${w.cur+1}階なのだ。赤いガラスをよけて、階段で1階へおりるのだ。玄関にくつがあるのだ！`:st.shoes?'停電したのだ。火の元と出口を確かめるのだ！':'赤い所は、われたガラスなのだ。よけて歩くか、雑誌をしいて通るのだ。玄関にくつがあるのだ！',st.doing==='cook'?'shock':'worry',5200);
+    G.onTake=id=>{st.order.push('item');if(this.fire&&!st.fl.f1){st.fl.f1=1;UI.say('荷物より、火を消すのが先なのだ！','shock')}else if(!T.door&&!st.fl.d1&&st.bag.length>=2){st.fl.d1=1;UI.say('荷物の前に、出口を開けておくのだ。閉じこめられたら大変なのだ！')}else if(id==='food'&&!st.foodSwap&&!st.fl.fo){st.fl.fo=1;UI.say('この非常食は、期限が切れていたのだ…。ふだんから食べて買い足す「ローリングストック」をしておくのだ。','worry')}else if(tsu&&st.bag.length>=3&&!st.fl.t3){st.fl.t3=1;UI.say('津波のおそれがあるのだ！ 荷物はここまでにして、すぐ高い所へにげるのだ！','shock')}else if(id==='light'&&!has('battery')&&!st.fl.lb){st.fl.lb=1;UI.say('懐中電灯は、電池がないとつかないのだ。電池も探すのだ！')}
       this.lampUp();this.tasks()};
     G.tick=dt=>this.scramble(dt)},
   // ---- 階段 : 本当に上り下りする ----
@@ -234,13 +271,11 @@ const House={
   climb(s,d){const w=this.w,a=Hero.a,from=d>0?s.a:s.b,to=d>0?s.b:s.a;Hero.stop();G.play=false;a.dir=from[2];a.pose='stand';const x0=a.pos.x,z0=a.pos.z;let sw=false;UI.act(null);
     Hero.climb={t:0,f:(t,dt)=>{a.speed=3;if(t<.28){const k=t/.28;a.pos.x=lerp(x0,from[3],k);a.pos.z=lerp(z0,from[4],k)}else if(!sw){const k=(t-.28)/.95;a.pos.x=from[3]+d*k*1.9;a.pos.y=d*k*1.5;a.pos.z=from[4]}
       if(t>.75&&!sw)$('fade').className='on';if(t>1.2&&!sw){sw=true;a.set(to[0],to[1]);a.dir=-to[2];a.g.rotation.y=a.dir;R.look3(a,w,0,true);let i=0;for(const f of this.fam)if(f.follow&&!f.held){f.a.set(to[0]+(i%2?.3:-.1),to[1]-.1*i);f.path=null;i++}this.unstick();const n=floorOf(to[0])+1;UI.toast(`${n}階`)}if(sw&&t>1.3){$('fade').className='';a.speed=0;Hero.climb=null;G.play=true;if(G.st.fl)G.st.fl['f'+floorOf(to[0])]=1}}}},
-  // ---- 隠しアイテム : ときどき光る所を調べる ----
-  secrets(open){const w=this.w,st=G.st;if(!open)this.hid=[];else{this.hid.forEach(h=>{h.o.on=false;w.scene.remove(h.s)});this.hid=[]}for(const id in w.L.hid){const[x,z,n,y]=w.L.hid[id];if(id==='key'&&(!open||!w.shelf.down))continue;const s=glint();s.position.set(x,y+.15,z);w.scene.add(s);
-    const h={id,s,o:w.add({x,z,y:y+.2,r:1,far:1.3,pri:-.12,label:st.fl['k'+id]?n:'？',verb:'調べる',kind:'hid',dur:open?.7:.4,act:o=>{if(!open){o.on=false;st.fl['k'+id]=1;o.label=n;Snd.p('ok');UI.say(`${n}に、何かがかくれているのだ！ 今はそのままにして、場所を覚えておくのだ。`,'happy');return}
-      if(st.bag.length>=CAP){takeItem({item:id});return}o.on=false;w.scene.remove(s);takeItem({...o,item:id,spr:null});UI.big('隠しアイテム発見！','ok');Snd.p('great');UI.say(SECRET[id],'happy',5200)}})};this.hid.push(h)}},
-  lampUp(){const on=(has('light')&&has('battery'))||has('crank');this.w.lamp.distance=on?12:6.5;this.w.lamp.intensity=on?1.45:1.15;if(on&&!G.st.fl.lon){G.st.fl.lon=1;UI.toast(has('crank')?'手回しライトがついた！':'懐中電灯がついた！','yes')}},
+  // 津波のときは、持ち物の「！」より目立つように避難の指示を出す (T4)
+  alert(on){let e=$('alert');if(!e){e=document.createElement('div');e.id='alert';document.body.append(e)}e.hidden=!on;if(on)e.innerHTML='<b>津波のおそれ</b><span>荷物より避難が先。すぐ高い所へ。もどらない。</span>'},
+  lampUp(){const on=has('light')&&has('battery');this.w.lamp.distance=on?12:6.5;this.w.lamp.intensity=on?1.45:1.15;if(on&&!G.st.fl.lon){G.st.fl.lon=1;UI.toast('懐中電灯がついた！','yes')}},
   openDoor(){this.w.door.rotation.y=1.9;Snd.p('door')},
-  tasks(){const T=G.st.done,st=G.st;UI.goal('ひなんの準備をして、玄関から外へ');UI.tasks([{t:st.doing==='cook'?'火を消す':'火の元を確かめる',done:T.gas},{t:'くつをはく',done:T.shoes},{t:'出口をつくる',done:T.door},...(this.fam.length?[{t:`家族に声をかける（${this.left.size?this.fam.filter(f=>this.left.has(f.id)).map(f=>f.n+(floorOf(f.a.pos.x)?` ${floorOf(f.a.pos.x)+1}階`:'')).join('・'):'そろった'}）`,done:!this.left.size}]:[]),{t:`必要な物をえらぶ（${st.bag.length}/${CAP}）`,done:st.bag.length>=CAP},{t:'ブレーカーを切る',done:T.breaker}])},
+  tasks(){const T=G.st.done,st=G.st;UI.goal('ひなんの準備をして、玄関から外へ');UI.tasks([{t:st.doing==='cook'?'火を消す':'火の元を確かめる',done:T.gas},{t:'くつをはく',done:T.shoes},{t:'出口をつくる',done:T.door},...(this.fam.length?[{t:`家族に声をかける（${this.left.size?this.fam.filter(f=>this.left.has(f.id)).map(f=>f.n+(floorOf(f.a.pos.x)?` ${floorOf(f.a.pos.x)+1}階`:'')).join('・'):'そろった'}）`,done:!this.left.size}]:[]),(MAP.v.id==='tsunami'?{t:`持ち物はすぐ取れる物だけ（任意・${st.bag.length}/${CAP}）`,done:st.bag.length>0}:{t:`必要な物をえらぶ（${st.bag.length}/${CAP}）`,done:st.bag.length>=CAP}),{t:'ブレーカーを切る',done:T.breaker}])},
   scramble(dt){const w=this.w,st=G.st,p=Hero.a.pos;Clock.tick(dt);if(G.phase!=='scramble')return;
     // 火が広がる
     if(this.fire){this.ft+=dt;const s=.62+this.ft*.028;this.fire.size=s;if(this.ft>18&&!st.fl.f2){st.fl.f2=1;UI.say('火が大きくなってきたのだ！ 急いで消すのだ！','shock')}if(this.ft>38){G.over('コンロの火が燃え広がってしまった。','ゆれがおさまったら、すぐに火を消すのだ。天井まで火がとどいたら、消さずににげるのだ！');return}}
@@ -258,10 +293,10 @@ const House={
     if(!st.done.breaker&&!st.fl.br){st.fl.br=1;UI.say('ブレーカーを切ると、火事をふせげるのだ。すぐそこの壁にあるのだ！ 急ぐなら、このまま出てもいいのだ。','talk');return}
     this.ask()},
   // にげ方をえらぶ。まちがえると「もしも」のムービー → GAME OVER → ここへもどれる
-  async ask(){const st=G.st,apt=st.home==='apt'&&st.floor>1,tsu=VARIANTS[st.vi].id==='tsunami';G.phase='leave';Clock.on=false;UI.help(null);$('big').className='';
+  async ask(){const st=G.st,apt=st.home==='apt'&&st.floor>1,tsu=VARIANTS[st.vi].id==='tsunami';G.phase='leave';Clock.on=false;this.alert(false);UI.help(null);$('big').className='';
     const v=await UI.card({kick:'外へ出る',title:apt?`${st.floor}階から、どうやっておりる？`:'どうやって、にげる？',text:apt?'エレベーターは動いているように見える。':'車のかぎは、手もとにある。',time:st.diff==='hard'?9:16,opts:apt?[{t:'エレベーター',s:'はやく1階に着きそう',v:'lift'},{t:'階段',s:'自分の足でおりる',v:'o'}]:[{t:'歩いてにげる',s:'家族といっしょに歩く',v:'o'},{t:'車でにげる',s:'荷物もたくさんのせられる',v:'car'},...(st.floors>1&&tsu?[{t:`家の${st.floors}階で待つ`,s:'高い所にいれば、だいじょうぶ？',v:'up'}]:[])]});
     if(v==='o'){st.leaveOK=1;st.famCount=this.fam.length;Snd.p('ok');G.toMap();return}
-    const M={lift:['余震でエレベーターが止まり、閉じこめられてしまった。','地震のときは、エレベーターを使わないのだ。階段で、あわてずおりるのだ！'],car:['道がじゅうたいして、車が動かなくなってしまった。','みんなが車でにげると、道がつまるのだ。津波のときも、歩いてにげるのが原則なのだ！'],up:['津波の力は強く、家ごと流されるおそれがある。','木の家の2階は、津波では安全とはいえないのだ。すぐに高台や津波避難ビルへ行くのだ！'],timeout:['まよっている間に、にげおくれてしまった。','まよったら「歩いて・早く・安全な方へ」。先に決めておけば、まよわないのだ！']}[v];
+    const M={lift:['余震でエレベーターが止まり、閉じこめられてしまった。','地震のときは、エレベーターを使わないのだ。階段で、あわてずおりるのだ！'],car:['道がじゅうたいして、車が動かなくなってしまった。','みんなが車でにげると、道がつまるのだ。令和6年能登半島地震のとき、高岡市のアンケートでは避難した人の67.6%が車を使い、道がこんだのだ。津波のときも、歩いてにげるのが原則なのだ！'],up:['津波の力は強く、家ごと流されるおそれがある。','木の家の2階は、津波では安全とはいえないのだ。すぐに高台や津波避難ビルへ行くのだ！'],timeout:['まよっている間に、にげおくれてしまった。','まよったら「歩いて・早く・安全な方へ」。先に決めておけば、まよわないのだ！']}[v];
     st.misL=(st.misL||0)+1;await Movie.play(v);G.over(M[0],M[1],{back:()=>this.back()})},
   // えらぶ直前にもどる
   back(){const st=G.st,w=this.w,a=Hero0;G.world=w;Hero.enter(w,a);Hero.slow=1;G.cine=G.camT=null;st.hearts=Math.max(1,st.hearts);G.play=false;UI.hud(true);UI.hearts();UI.bag();this.tasks();G.tick=dt=>this.scramble(dt);R.shake=0;R.look3(a,w,0,true);UI.timer(Clock.left,Clock.label);this.ask()}

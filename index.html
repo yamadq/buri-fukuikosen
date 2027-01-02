@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>リアル災ハザ</title>
-<meta name="claude:search" content="主人公のうしろから見る3Dの町と家で遊ぶ、防災の避難シミュレーションゲーム。家の中で急に地震が起き、制限時間の中で身を守り、持ち物を拾い、ハザードマップの道をドラッグして避難する。避難所では拾ったアイテムで困りごとを解決する。案内役はヘルメットとメガネのハリネズミまもるん。Disaster evacuation game, survival quiz.">
+<meta name="claude:search" content="自分の目で見る（1人称）3Dの家と町で遊ぶ、富山県高岡市伏木地区の防災学習ゲーム。地震の前に物の場所を確かめて備え、ゆれたらすぐ身を守り、ハザードマップをもとに避難する。案内役はヘルメットとメガネのハリネズミまもるん。Disaster evacuation game, survival quiz.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <link href="style.css" rel="stylesheet">
@@ -25,6 +25,7 @@
   <button id="act" hidden></button>
   <button id="crouch" hidden></button>
   <div id="ring" hidden></div>
+  <i id="cross" aria-hidden="true"></i>
 </div>
 <div id="map"></div>
 <div id="big" aria-live="assertive"></div>
@@ -34,9 +35,10 @@
 <div id="mamo" aria-live="polite"></div>
 <div id="cine"><p id="cap"></p><button id="skip">とばす</button></div>
 <canvas id="crack"></canvas>
-<div id="sys"><button id="vw">視点</button><button id="snd" aria-pressed="true"><span>音あり</span></button><button id="quit">ポーズ</button></div>
+<div id="sys"><button id="ck">備えリスト</button><button id="vw">視野</button><button id="snd" aria-pressed="true"><span>音あり</span></button><button id="quit">ポーズ</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/data.js"></script>
+<script src="js/fushiki.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/keys.js"></script>
@@ -46,7 +48,6 @@
 <script src="js/shelter.js"></script>
 <script src="js/movie.js"></script>
 <script src="js/crack.js"></script>
-<script src="js/ending.js"></script>
 <script src="js/main.js"></script>
 <script src="js/entry.js"></script>
 </body>
